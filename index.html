@@ -1,926 +1,1731 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="so">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Qoraal Daqad Pro - PDF Multi Page</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <title>Qoraal — Buugaagtayda</title>
+    <link rel="stylesheet" href="styles.css" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        :root {
+  font-family: "DM Sans", Arial, sans-serif;
+  color: #26352e;
+  background: #f5f4f0;
+  font-synthesis: none;
+  --green: #2f654d;
+  --green-dark: #234d3a;
+  --ink: #26352e;
+  --muted: #829087;
+  --line: #e6e8e2;
+  --paper: #fffefa;
+  --canvas: #f5f4f0;
+  --side-width: 248px;
+}
 
-        body {
-            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
-            background: #f1f5f9;
-            transition: background 0.2s;
-            padding: 16px;
-        }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas); color: var(--ink); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
 
-        body.dark-mode {
-            background: #0f172a;
-            color: #e2e8f0;
-        }
+.app-shell { min-height: 100vh; }
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 4; width: var(--side-width);
+  display: flex; flex-direction: column; padding: 27px 17px 18px;
+  background: var(--paper); border-right: 1px solid var(--line);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 30px 7px;
+  color: var(--ink); text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -.05em;
+}
+.brand-mark {
+  display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px;
+  background: var(--green); color: white; font-family: Georgia, serif; font-size: 20px; font-weight: 700;
+}
+.new-book-button {
+  height: 44px; margin: 0 0 28px; border: 0; border-radius: 9px;
+  background: var(--green); color: white; font-weight: 700; box-shadow: 0 4px 10px #2f654d20;
+}
+.new-book-button span { margin-right: 7px; font-size: 19px; vertical-align: -1px; }
+.new-book-button:hover, .primary-button:hover { background: var(--green-dark); }
+.side-nav { display: grid; gap: 4px; }
+.nav-link {
+  display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 11px;
+  border: 0; border-radius: 8px; background: transparent; color: #637068; text-align: left; font-size: 13px;
+}
+.nav-link.selected { background: #edf2eb; color: var(--green-dark); font-weight: 700; }
+.nav-icon { width: 17px; font-size: 16px; }
+.nav-count { margin-left: auto; color: #91a096; font-size: 11px; }
+.folder-heading {
+  display: flex; align-items: center; justify-content: space-between; margin: 31px 7px 9px;
+  color: #9aa39c; font-size: 10px; font-weight: 700; letter-spacing: .13em;
+}
+.icon-button { display: grid; place-items: center; border: 0; background: transparent; color: #78857c; }
+.folder-heading .icon-button { width: 24px; height: 24px; font-size: 19px; }
+.folder-list { display: grid; align-content: start; gap: 2px; overflow-y: auto; max-height: 45vh; }
+.folder-link {
+  display: flex; align-items: center; gap: 10px; min-height: 37px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent; color: #6d7971; text-align: left; font-size: 12px;
+}
+.folder-link:hover, .folder-link.active { background: #f2f3ee; color: var(--green-dark); }
+.folder-glyph { color: #a4b485; font-size: 14px; }
+.folder-link span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-note {
+  margin-top: auto; padding: 14px 14px 11px; border: 1px solid #e9ecdf; border-radius: 11px;
+  background: #f7f8f1; color: #788274;
+}
+.note-icon { color: #94a86a; font-size: 17px; }
+.sidebar-note p { margin: 6px 0 0; font-family: "Playfair Display", Georgia, serif; font-size: 13px; line-height: 1.5; }
+.private-note { display: flex; align-items: center; gap: 7px; padding: 16px 3px 0; color: #9aa39c; font-size: 10px; }
+.lock-icon { font-size: 12px; }
 
-        .app-container {
-            max-width: 1300px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 32px;
-            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
-            overflow: hidden;
-        }
+.main-content { min-height: 100vh; margin-left: var(--side-width); }
+.topbar {
+  height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.3%;
+  border-bottom: 1px solid #e9e9e3; background: rgba(255,254,250,.66);
+}
+.breadcrumb { display: flex; align-items: center; gap: 10px; color: #879189; font-size: 12px; }
+.breadcrumb strong { color: #34443a; font-weight: 600; }
+.top-actions { display: flex; align-items: center; gap: 18px; }
+.theme-toggle { width: 32px; height: 32px; border: 1px solid #e5e8e1; border-radius: 50%; background: #fffefa; color: #64746a; font-size: 16px; }
+.theme-toggle:hover { background: #f1f3ed; }
+.menu-backdrop { display: none; }
+.save-status { display: flex; align-items: center; gap: 7px; color: #839087; font-size: 11px; }
+.save-status i { width: 6px; height: 6px; border-radius: 50%; background: #7da886; }
+.save-status.saving i { background: #d7a552; }
+.save-status.error i { background: #c65e52; }
+.avatar { width: 31px; height: 31px; border: 1px solid #dfe5da; border-radius: 50%; background: #eaf0e4; color: var(--green); font-size: 12px; font-weight: 700; }
+.mobile-menu { display: none; }
 
-        body.dark-mode .app-container {
-            background: #1e293b;
-        }
+.dashboard-view { max-width: 1080px; margin: 0 auto; padding: 55px 5.3% 60px; }
+.welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.eyebrow { margin: 0 0 10px; color: #8b9b80; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+h1, h2, p { margin-top: 0; }
+.welcome-row h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(36px, 5vw, 48px); font-weight: 500; letter-spacing: -.045em; }
+.title-period { color: #9aaa73; }
+.welcome-copy { margin: 9px 0 0; color: #929a92; font-size: 13px; }
+.welcome-actions { display: flex; align-items: center; gap: 8px; }
+.import-button span, .editor-import-button span { font-size: 16px; }
+.primary-button, .secondary-button {
+  min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 0 15px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 700;
+}
+.primary-button { background: var(--green); color: white; transition: background .15s ease; }
+.primary-button > span:first-child { font-size: 17px; font-weight: 400; }
+.dashboard-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 44px 0 17px; }
+.book-summary { color: #9aa29a; font-size: 11px; }
+.book-summary strong { color: #536258; font-size: 12px; }
+.search-box {
+  width: min(250px, 45%); height: 37px; display: flex; align-items: center; gap: 9px; padding: 0 10px;
+  border: 1px solid #e6e8e2; border-radius: 7px; background: #fffefa; color: #98a198;
+}
+.search-box > span { font-size: 20px; }
+.search-box input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 11px; }
+.search-box kbd { padding: 2px 5px; border: 1px solid #e9ebe5; border-radius: 4px; background: #fafaf7; font-size: 10px; }
+.book-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.book-card {
+  position: relative; min-height: 207px; overflow: hidden; display: flex; flex-direction: column; align-items: stretch;
+  padding: 18px; border: 1px solid #e9ebe4; border-radius: 11px; background: var(--paper); text-align: left;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.book-card:hover { transform: translateY(-3px); border-color: #d8dfd3; box-shadow: 0 10px 24px #26352e0c; }
+.book-cover { height: 92px; display: grid; place-items: center; margin: -18px -18px 15px; background: #eff2e7; color: #889c72; }
+.book-cover.cover-1 { background: #f2ede4; color: #ae9070; }
+.book-cover.cover-2 { background: #eaf0ed; color: #739387; }
+.book-cover.cover-3 { background: #f1e9e7; color: #ad8275; }
+.book-cover.cover-4 { background: #eeeaf2; color: #9181a1; }
+.cover-symbol { width: 34px; height: 42px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 3px 8px 8px 3px; font-family: "Playfair Display", Georgia, serif; font-size: 21px; opacity: .76; }
+.book-card h3 { overflow: hidden; margin: 0 0 6px; color: #38483e; font-family: "Playfair Display", Georgia, serif; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.book-card-meta { display: flex; justify-content: space-between; color: #a1a79f; font-size: 10px; }
+.card-folder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-menu {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 28px; height: 28px;
+  border: 1px solid #ffffff99; border-radius: 50%; background: #fffefaeb; color: #59665d; font-size: 16px;
+}
+.card-menu:hover { background: white; }
+.empty-state { padding: 65px 16px; text-align: center; }
+.empty-art { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 20px; background: #eaf0e4; color: var(--green); font-size: 28px; transform: rotate(-5deg); }
+.empty-state h2 { margin: 0 0 8px; font-family: "Playfair Display", Georgia, serif; font-size: 22px; font-weight: 500; }
+.empty-state p { margin-bottom: 20px; color: #909a92; font-size: 12px; }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 24px;
-            background: linear-gradient(135deg, #1e3c72 0%, #2b4c7c 100%);
-            color: white;
-        }
-        .logo { display: flex; align-items: center; gap: 12px; }
-        .logo-icon { font-size: 28px; }
-        .logo h1 { font-size: 1.6rem; }
-        .pro-badge { background: #fbbf24; color: #1e293b; padding: 2px 10px; border-radius: 40px; font-size: 0.8rem; margin-left: 8px; }
-        .dark-toggle { background: rgba(255,255,255,0.2); border: none; padding: 8px 16px; border-radius: 60px; color: white; cursor: pointer; display: flex; gap: 8px; }
+.editor-view { max-width: 1000px; margin: 0 auto; padding: 36px 5.3% 50px; }
+.editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.book-title-input { width: min(550px, 65vw); padding: 0; border: 0; outline: 0; background: transparent; color: #2b3b31; font-family: "Playfair Display", Georgia, serif; font-size: clamp(25px, 4vw, 34px); font-weight: 500; letter-spacing: -.03em; }
+.editor-meta { display: flex; align-items: center; gap: 8px; margin-top: 7px; color: #969f97; font-size: 10px; }
+.book-folder-select { max-width: 130px; padding: 0; border: 0; outline: 0; background: transparent; color: #879189; font-size: 10px; cursor: pointer; }
+.meta-dot { color: #c4c9c2; }
+.editor-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.editor-import-button { width: 39px; min-width: 39px; padding: 0; }
+.action-icon { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.import-button, .export-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.secondary-button { border-color: #e2e6df; background: #fffefa; color: #526057; }
+.secondary-button:hover { background: #f8f9f5; }
+.compact-button { min-height: 38px; padding: 0 12px; }
+.writing-area { position: relative; overflow: hidden; border: 1px solid #e5e8e1; border-radius: 11px; background: #fffefa; box-shadow: 0 8px 28px #26352e08; }
+.print-title { display: none; }
+.toolbar { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 15px; border-bottom: 1px solid #ebede7; background: #fffefa; }
+.toolbar-group { display: flex; align-items: center; gap: 3px; }
+.toolbar select { max-width: 135px; min-height: 32px; padding: 5px 24px 5px 9px; border: 1px solid #e5e8e1; border-radius: 6px; outline: 0; background: #f8f9f5; color: #526057; font-size: 11px; }
+.toolbar select:focus-visible { border-color: #83a28c; box-shadow: 0 0 0 2px #2f654d1a; }
+#fontFamily { font-family: Georgia, serif; }
+#fontSize { min-width: 85px; }
+.toolbar select:hover, .tool-button:hover { background: #f2f4ef; }
+.toolbar-divider { width: 1px; height: 21px; background: #e9ebe5; }
+.tool-button { width: 29px; height: 29px; border: 0; border-radius: 5px; background: transparent; color: #5c6a60; font-size: 13px; }
+.italic-button { font-family: Georgia, serif; font-size: 16px; }
+.underline-button { text-decoration: underline; }
+.align-button { font-size: 16px; }
+.image-button { font-size: 17px; }
+.color-control { position: relative; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 5px; color: #59675d; font-family: Georgia, serif; font-weight: 700; cursor: pointer; }
+.color-control::after { content: ""; position: absolute; bottom: 3px; width: 14px; height: 3px; background: var(--color-preview, #26352e); }
+.color-control input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.toolbar-spacer { flex: 1; }
+.daily-entry-button { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 0; border-radius: 6px; background: #f3f5ed; color: #617751; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.daily-entry-button:hover { background: #eaf0df; }
+.document {
+  width: min(100%, 790px); min-height: 595px; margin: 0 auto; padding: 59px 78px 70px;
+  outline: 0; color: #26352e; font-family: Georgia, serif; font-size: 16px; line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.document:empty::before { content: attr(data-placeholder); color: #c1c7c0; pointer-events: none; }
+.document h2, .document h3 { font-family: Georgia, serif; }
+.document h2 { margin: 0 0 18px; }
+.document p { margin: 0 0 15px; }
+.document img { display: block; max-width: 100%; height: auto; margin: 18px auto; border-radius: 4px; object-fit: contain; }
+.document .image-row { display: flex; align-items: flex-start; justify-content: center; gap: 12px; width: 100%; max-width: 100%; margin: 18px auto; }
+.document .image-row img { display: block; min-width: 0; max-width: 100%; height: auto; flex: 0 1 auto; object-fit: contain; }
+.text-tools { position: absolute; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e8e1; border-radius: 8px; background: #fffefa; box-shadow: 0 4px 16px #26352e1c; }
+.text-tools[hidden] { display: none; }
+.text-tool-button { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #526057; font-size: 14px; }
+.text-tool-button:hover { background: #f2f4ef; }
+.text-tool-button:disabled { opacity: .4; cursor: default; }
+.text-tool-button:disabled:hover { background: transparent; }
+.text-tools-divider { width: 1px; height: 21px; margin: 0 3px; background: #e9ebe5; }
+.text-color-menu { position: relative; }
+.text-color-button { position: relative; font-family: Georgia, serif; font-weight: 700; }
+.text-color-button i { position: absolute; bottom: 3px; width: 15px; height: 3px; background: var(--color-preview, #26352e); }
+.text-color-palette { position: absolute; top: calc(100% + 7px); right: -5px; z-index: 4; display: grid; grid-template-columns: repeat(5, 28px); gap: 5px; padding: 8px; border: 1px solid #e5e8e1; border-radius: 8px; background: #fffefa; box-shadow: 0 4px 16px #26352e1c; }
+.text-color-palette[hidden] { display: none; }
+.text-color-swatch, .custom-text-color { position: relative; display: grid; width: 26px; height: 26px; place-items: center; overflow: hidden; border: 1px solid #dfe3dd; border-radius: 50%; background: var(--swatch-color); cursor: pointer; }
+.text-color-swatch[data-color="#000000"] { --swatch-color: #000; }
+.text-color-swatch[data-color="#ffffff"] { --swatch-color: #fff; }
+.text-color-swatch[data-color="#e53935"] { --swatch-color: #e53935; }
+.text-color-swatch[data-color="#1565c0"] { --swatch-color: #1565c0; }
+.text-color-swatch[data-color="#fdd835"] { --swatch-color: #fdd835; }
+.text-color-swatch[data-color="#2e7d32"] { --swatch-color: #2e7d32; }
+.text-color-swatch[data-color="#8e24aa"] { --swatch-color: #8e24aa; }
+.text-color-swatch[data-color="#ef6c00"] { --swatch-color: #ef6c00; }
+.custom-text-color { background: #f2f4ef; color: #526057; font-size: 19px; line-height: 1; }
+.custom-text-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.image-tools { position: absolute; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #e5e8e1; border-radius: 8px; background: #fffefa; box-shadow: 0 4px 16px #26352e1c; }
+.image-tools[hidden] { display: none; }
+.image-tool-button { min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: #526057; font-size: 17px; cursor: pointer; }
+.image-tool-button:hover:not(:disabled) { background: #f2f4ef; }
+.image-tool-button:disabled { opacity: .4; cursor: default; }
+.image-row-menu { position: relative; }
+.image-row-options { position: absolute; top: calc(100% + 6px); right: -5px; z-index: 4; display: grid; gap: 3px; min-width: 94px; padding: 4px; border: 1px solid #e5e8e1; border-radius: 7px; background: #fffefa; box-shadow: 0 4px 16px #26352e1c; }
+.image-row-options[hidden] { display: none; }
+.image-row-options button { padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: #526057; text-align: left; font-size: 11px; white-space: nowrap; }
+.image-row-options button:hover { background: #f2f4ef; }
+.move-image-button { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: grab; }
+.move-image-button:active { cursor: grabbing; }
+.delete-image-button { color: #a54545; }
+.upload-image-button { width: 100%; }
+.image-note { margin: 11px 0 0; color: #89938b; font-size: 10px; line-height: 1.5; }
+.document-footer { display: flex; justify-content: space-between; padding: 11px 18px; border-top: 1px solid #eff0ec; color: #a1a9a1; font-size: 9px; }
 
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            align-items: center;
-            padding: 12px 20px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        body.dark-mode .toolbar { background: #0f172a; border-bottom-color: #334155; }
-        .tool-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .divider { width: 1px; height: 28px; background: #cbd5e1; }
-        .icon-btn, .btn-secondary, .btn-primary, .btn-danger, .align-btn {
-            background: white;
-            border: 1px solid #cbd5e1;
-            padding: 6px 12px;
-            border-radius: 40px;
-            cursor: pointer;
-            transition: 0.1s;
-        }
-        .align-btn { width: 44px; text-align: center; }
-        .active { background: #2b4c7c; color: white; border-color: #2b4c7c; }
-        .color-picker { width: 42px; height: 38px; border-radius: 12px; cursor: pointer; }
-        .file-input { background: white; border-radius: 40px; padding: 4px 8px; }
-        .drag-hint { font-size: 0.75rem; background: #eef2ff; padding: 4px 12px; border-radius: 60px; color: #2563eb; }
-        .filename-input { padding: 6px 10px; border-radius: 40px; border: 1px solid #cbd5e1; width: 140px; }
-        
-        .editor-area {
-            min-height: 500px;
-            padding: 20px;
-            background: #ffffff;
-            transition: background 0.2s;
-            position: relative;
-        }
-        body.dark-mode .editor-area { background: #1e293b; }
-        .editor-area.drag-over { background: #e0f2fe; outline: 3px dashed #0284c7; }
-        
-        .editor {
-            min-height: 460px;
-            outline: none;
-            padding: 16px;
-            border-radius: 24px;
-            background: inherit;
-            color: inherit;
-            font-size: 14px;
-            line-height: 1.7;
-            cursor: text;
-            user-select: text;
-            position: relative;
-        }
-        
-        .editor img, .editor video {
-            max-width: 90%;
-            max-height: 250px;
-            border-radius: 16px;
-            margin: 12px 8px;
-            display: inline-block;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            cursor: grab;
-            position: relative;
-            object-fit: contain;
-        }
-        .editor img:active, .editor video:active {
-            cursor: grabbing;
-        }
-        .editor audio {
-            max-width: 100%;
-            margin: 12px 0;
-            display: block;
-        }
-        
-        .media-resize-toolbar {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 60px;
-            display: flex;
-            gap: 16px;
-            z-index: 1000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
-        .media-resize-toolbar button {
-            background: #334155;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 40px;
-            color: white;
-            cursor: pointer;
-            font-size: 18px;
-            font-weight: bold;
-        }
-        .media-resize-toolbar button:hover { background: #475569; }
-        .hidden { display: none; }
-        
-        .selected-toolbar {
-            position: sticky;
-            top: 10px;
-            z-index: 100;
-            background: #1e293b;
-            color: white;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            padding: 10px 20px;
-            border-radius: 80px;
-            margin: 10px 20px;
-            width: fit-content;
-            flex-wrap: wrap;
-        }
-        .selected-btn, .selected-clear {
-            background: #334155;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 40px;
-            color: white;
-            cursor: pointer;
-        }
-        .status {
-            padding: 10px 20px;
-            background: #eef2ff;
-            display: flex;
-            gap: 10px;
-            font-size: 0.85rem;
-        }
-        body.dark-mode .status { background: #0f172a; }
-        
-        @media (max-width: 700px) {
-            .toolbar { gap: 10px; }
-            .drag-hint { font-size: 0.7rem; }
-            .media-resize-toolbar { padding: 8px 16px; gap: 8px; }
-            .media-resize-toolbar button { padding: 6px 12px; font-size: 14px; }
-        }
+.modal { width: min(430px, calc(100% - 28px)); padding: 31px; border: 1px solid #e6e9e1; border-radius: 14px; background: #fffefa; color: var(--ink); box-shadow: 0 25px 80px #1d2b2233; }
+.modal::backdrop { background: #1d2b2255; backdrop-filter: blur(2px); }
+.modal form { position: relative; }
+.modal-close { position: absolute; top: -15px; right: -14px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f2f3ef; color: #718076; font-size: 20px; }
+.modal h2 { margin: 0 0 8px; font-family: "Playfair Display", Georgia, serif; font-size: 28px; font-weight: 500; }
+.modal-description { margin: 0 0 23px; color: #89938b; font-size: 12px; line-height: 1.6; }
+.form-label { display: block; margin: 15px 0 7px; color: #59665d; font-size: 11px; font-weight: 700; }
+.form-input { width: 100%; height: 41px; padding: 0 11px; border: 1px solid #e1e6de; border-radius: 7px; outline-color: #91a98c; background: #fff; color: var(--ink); font-size: 12px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.toast { position: fixed; z-index: 10; right: 24px; bottom: 24px; padding: 11px 16px; border-radius: 8px; background: #253c2e; color: white; box-shadow: 0 8px 20px #0002; font-size: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
+.toast.visible { opacity: 1; transform: translateY(0); }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --green: #83b395;
+  --green-dark: #a4cbb0;
+  --ink: #e4e9e4;
+  --muted: #a0aca3;
+  --line: #343d37;
+  --paper: #202722;
+  --canvas: #171d19;
+}
+[data-theme="dark"] .sidebar { border-color: #303832; }
+[data-theme="dark"] .topbar { border-color: #303832; background: #1c231f; }
+[data-theme="dark"] .brand,
+[data-theme="dark"] .breadcrumb strong,
+[data-theme="dark"] .book-card h3,
+[data-theme="dark"] .empty-state h2,
+[data-theme="dark"] .modal,
+[data-theme="dark"] .book-title-input { color: #e5eae5; }
+[data-theme="dark"] .nav-link { color: #aab5ac; }
+[data-theme="dark"] .nav-link.selected,
+[data-theme="dark"] .folder-link:hover,
+[data-theme="dark"] .folder-link.active { background: #29362d; color: #c4dfca; }
+[data-theme="dark"] .sidebar-note { border-color: #394236; background: #242c24; color: #b4bda9; }
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .search-box,
+[data-theme="dark"] .book-card,
+[data-theme="dark"] .writing-area,
+[data-theme="dark"] .toolbar,
+[data-theme="dark"] .secondary-button,
+[data-theme="dark"] .form-input { border-color: #353f38; background-color: #202722; color: #dce4dc; }
+[data-theme="dark"] .theme-toggle:hover,
+[data-theme="dark"] .secondary-button:hover { background: #29332d; }
+[data-theme="dark"] .search-box input,
+[data-theme="dark"] .form-input { color: #e4e9e4; }
+[data-theme="dark"] .search-box kbd { border-color: #39433c; background: #29312b; color: #c7d0c8; }
+[data-theme="dark"] .book-card { box-shadow: none; }
+[data-theme="dark"] .book-cover { background: #303a2e; color: #b3c58d; }
+[data-theme="dark"] .book-cover.cover-1 { background: #3a342c; color: #cfb18a; }
+[data-theme="dark"] .book-cover.cover-2 { background: #293a35; color: #8eb6a7; }
+[data-theme="dark"] .book-cover.cover-3 { background: #3a302e; color: #c3998d; }
+[data-theme="dark"] .book-cover.cover-4 { background: #35303b; color: #b3a1c4; }
+[data-theme="dark"] .book-card-meta,
+[data-theme="dark"] .welcome-copy,
+[data-theme="dark"] .breadcrumb,
+[data-theme="dark"] .save-status,
+[data-theme="dark"] .editor-meta,
+[data-theme="dark"] .book-summary { color: #a2ada4; }
+[data-theme="dark"] .empty-art { background: #29372d; }
+[data-theme="dark"] .editor-meta .book-folder-select { color: #b5c0b7; }
+[data-theme="dark"] .toolbar { border-color: #353f38; }
+[data-theme="dark"] .toolbar select { border-color: #3a443d; background: #252e28; color: #c5d0c7; }
+[data-theme="dark"] .toolbar select:focus-visible { border-color: #789b82; }
+[data-theme="dark"] .text-tools,
+[data-theme="dark"] .text-color-palette { border-color: #3a443d; background: #202722; }
+[data-theme="dark"] .text-tool-button { color: #c5d0c7; }
+[data-theme="dark"] .text-tool-button:hover { background: #2b342e; }
+[data-theme="dark"] .text-tools-divider { background: #3a443d; }
+[data-theme="dark"] .text-color-swatch { border-color: #566159; }
+[data-theme="dark"] .custom-text-color { background: #2b342e; color: #c5d0c7; }
+[data-theme="dark"] .image-tools { border-color: #3a443d; background: #202722; }
+[data-theme="dark"] .image-row-options { border-color: #3a443d; background: #202722; }
+[data-theme="dark"] .image-row-options button { color: #c5d0c7; }
+[data-theme="dark"] .image-row-options button:hover { background: #2b342e; }
+[data-theme="dark"] .image-tool-button { color: #c5d0c7; }
+[data-theme="dark"] .image-tool-button:hover:not(:disabled) { background: #2b342e; }
+[data-theme="dark"] .delete-image-button { color: #e69b91; }
+[data-theme="dark"] .toolbar select,
+[data-theme="dark"] .tool-button,
+[data-theme="dark"] .color-control { color: #c5d0c7; }
+[data-theme="dark"] .toolbar select:hover,
+[data-theme="dark"] .tool-button:hover { background: #2b342e; }
+[data-theme="dark"] .toolbar-divider { background: #3a443d; }
+[data-theme="dark"] .daily-entry-button { background: #2c382e; color: #c1d5a5; }
+[data-theme="dark"] .document { color: #dce4dc; }
+[data-theme="dark"] .image-note { color: #a8b3aa; }
+[data-theme="dark"] .document:empty::before { color: #768178; }
+[data-theme="dark"] .document-footer { border-color: #343d37; color: #9da99f; }
+[data-theme="dark"] .modal { border-color: #3b453e; background: #202722; }
+[data-theme="dark"] .modal-description,
+[data-theme="dark"] .form-label { color: #a8b3aa; }
+[data-theme="dark"] .modal-close { background: #303a33; color: #c2cdc4; }
+[data-theme="dark"] .modal::backdrop { background: #090d0b99; }
+[data-theme="dark"] .toast { background: #dbe8dc; color: #1c2a21; }
+[data-theme="dark"] .avatar { border-color: #3a4b3e; background: #2c3b30; color: #bdd9c2; }
+
+@media (max-width: 980px) {
+  :root { --side-width: 220px; }
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .document { padding-right: 55px; padding-left: 55px; }
+  .toolbar { gap: 7px; padding: 0 10px; }
+  .toolbar select { max-width: 135px; }
+}
+@media (max-width: 700px) {
+  :root { --side-width: 0px; }
+  .sidebar { width: 248px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 8px 0 25px #0000000c; }
+  .sidebar.open { transform: translateX(0); }
+  .menu-backdrop.visible { position: fixed; inset: 0 0 0 248px; z-index: 3; display: block; border: 0; background: #18221b66; }
+  [data-theme="dark"] .menu-backdrop.visible { background: #000a; }
+  .main-content { margin-left: 0; }
+  .topbar { height: 58px; padding: 0 16px; }
+  .mobile-menu { display: grid; width: 34px; height: 34px; margin-right: 8px; border: 1px solid #e5e8e1; border-radius: 8px; background: #fffefa; font-size: 23px; line-height: 1; }
+  [data-theme="dark"] .mobile-menu { border-color: #3b453e; background: #202722; color: #dce4dc; }
+  .breadcrumb { margin-right: auto; }
+  .top-actions { gap: 10px; }
+  .theme-toggle { width: 30px; height: 30px; }
+  .dashboard-view { padding: 34px 18px 45px; }
+  .welcome-row { align-items: start; flex-direction: column; gap: 18px; }
+  .welcome-actions { width: 100%; }
+  .welcome-row h1 { font-size: 39px; }
+  .dashboard-tools { margin-top: 30px; }
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .book-card { min-height: 185px; padding: 14px; }
+  .book-cover { height: 77px; margin: -14px -14px 12px; }
+  .editor-view { padding: 25px 12px 35px; }
+  .editor-heading { align-items: start; }
+  .editor-actions { gap: 5px; }
+  .editor-actions .secondary-button { width: 39px; min-width: 39px; padding: 0; font-size: 0; }
+  .editor-actions .secondary-button span { font-size: 16px; }
+  .button-label { display: none; }
+  .book-title-input { width: 50vw; font-size: 25px; }
+  .editor-meta { flex-wrap: wrap; gap: 5px; font-size: 9px; }
+  .toolbar { flex-wrap: wrap; min-height: 48px; gap: 5px; padding: 6px 8px; }
+  .toolbar select { max-width: 112px; padding: 5px 20px 5px 6px; font-size: 10px; }
+  .toolbar-divider { height: 18px; }
+  .tool-button { width: 25px; height: 26px; }
+  .daily-entry-button { padding: 6px; font-size: 9px; }
+  .document { min-height: 65vh; padding: 35px 22px 50px; font-size: 15px; }
+}
+@media (max-width: 400px) {
+  .book-grid { grid-template-columns: 1fr; }
+  .book-card { min-height: 196px; }
+  .search-box { width: 55%; }
+  .dashboard-tools { align-items: start; }
+  .book-summary span { display: none; }
+  .editor-meta { max-width: 49vw; }
+  .daily-entry-button { font-size: 0; }
+  .daily-entry-button span { font-size: 12px; }
+  .image-tools { flex-wrap: wrap; max-width: calc(100vw - 42px); gap: 1px; padding: 3px; }
+  .image-tool-button { min-width: 26px; padding: 0 4px; }
+  .move-image-button span { display: none; }
+  .text-tools { gap: 1px; padding: 3px; }
+  .text-tool-button { width: 27px; height: 28px; }
+}
+
+@media print {
+  @page { margin: 20mm; }
+  body { min-width: 0; background: white; }
+  .sidebar, .topbar, .editor-heading, .toolbar, .text-tools, .image-tools, .document-footer, .toast { display: none !important; }
+  .main-content { margin: 0; }
+  .editor-view { max-width: none; padding: 0; }
+  .print-title { display: block; margin: 0 0 28px; color: #111; font-family: Georgia, serif; font-size: 24pt; }
+  .writing-area { overflow: visible; border: 0; box-shadow: none; }
+  .document { width: 100%; min-height: 0; padding: 0; color: #111; font-size: 12pt; }
+  .document:empty::before { content: ""; }
+}
+
     </style>
-</head>
-<body>
-<div class="app-container">
-    <div class="header">
-        <div class="logo"><span class="logo-icon">✍️</span><h1>Qoraal Daqad <span class="pro-badge">PRO</span></h1></div>
-        <button id="darkModeToggle" class="dark-toggle"><span class="toggle-icon">🌙</span><span class="toggle-text">Dark Mode</span></button>
-    </div>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" id="brandLink" aria-label="Qoraal bogga hore">
+          <span class="brand-mark">q.</span>
+          <span>qoraal</span>
+        </a>
 
-    <div class="toolbar">
-        <div class="tool-group"><span>📏 Font Size:</span>
-            <button id="decreaseFont" class="icon-btn">A-</button>
-            <span id="currentFontSize">14</span>
-            <button id="increaseFont" class="icon-btn">A+</button>
+        <button class="new-book-button" id="newBookButton" type="button">
+          <span aria-hidden="true">＋</span> Buug cusub
+        </button>
+
+        <nav class="side-nav" aria-label="Hagidda">
+          <button class="nav-link selected" id="dashboardLink" type="button">
+            <span class="nav-icon" aria-hidden="true">▦</span> Buugaagtayda
+            <span class="nav-count" id="bookCount">0</span>
+          </button>
+        </nav>
+
+        <div class="folder-heading">
+          <span>FOLDERS</span>
+          <button id="newFolderButton" class="icon-button" type="button" aria-label="Folder cusub" title="Folder cusub">＋</button>
         </div>
-        <div class="divider"></div>
-        <div class="tool-group"><span>🎨 Text Color:</span><input type="color" id="textColor" value="#000000" class="color-picker"></div>
-        <div class="tool-group"><span>🖌️ BG Color:</span><input type="color" id="bgColor" value="#ffffff" class="color-picker"></div>
-        <button id="resetColors" class="btn-secondary">⟳ Reset</button>
-    </div>
-    
-    <div class="toolbar">
-        <div class="tool-group"><span>📐 Alignment:</span>
-            <button id="alignLeft" class="align-btn active">◀ Bidix</button>
-            <button id="alignCenter" class="align-btn">◀▶ Dhex</button>
-            <button id="alignRight" class="align-btn">Midig ▶</button>
+        <nav class="folder-list" id="folderList" aria-label="Folders"></nav>
+
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">✦</span>
+          <p>Fikradahaagu waxay mudan yihiin meel ay ku koraan.</p>
         </div>
-    </div>
-    
-    <div class="toolbar">
-        <div class="tool-group"><span>🖼️ Sawir:</span><input type="file" id="imageUpload" accept="image/*" class="file-input"></div>
-        <div class="tool-group"><span>🎥 Muqaal:</span><input type="file" id="videoUpload" accept="video/*" class="file-input"></div>
-        <div class="tool-group"><span>🎵 Audio:</span><input type="file" id="audioUpload" accept="audio/*" class="file-input"></div>
-        <div class="tool-group"><span>🔗 YouTube:</span><input type="text" id="youtubeLink" placeholder="https://youtu.be/..." class="filename-input" style="width: 200px;"><button id="addYoutubeBtn" class="btn-secondary">➕ Dar</button></div>
-        <div class="drag-hint">📱 ✨ Sawir ku soo tuur - qabo oo dhaqaaq - guji sawirka si aad u weyneyso/yareyso</div>
-    </div>
+        <div class="private-note"><span class="lock-icon" aria-hidden="true">▣</span> Kayd gaar ah oo browser-kan ah</div>
+      </aside>
 
-    <div id="selectedToolbar" class="selected-toolbar hidden">
-        <span>✂️ Qoraalka la doortay:</span>
-        <button id="selectedIncrease" class="selected-btn">A+ Weynee</button>
-        <button id="selectedDecrease" class="selected-btn">A- Yaree</button>
-        <input type="color" id="selectedColor" value="#ffaa44" style="width: 40px; height: 35px; border-radius: 8px;">
-        <button id="selectedClear" class="selected-clear">✖️ Nadiifi</button>
-    </div>
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu icon-button" id="mobileMenuButton" type="button" aria-label="Fur menu" aria-expanded="false">⋮</button>
+          <div class="breadcrumb"><span id="breadcrumbRoot">Buugaagtayda</span><span id="breadcrumbSeparator" hidden>/</span><strong id="breadcrumbCurrent" hidden></strong></div>
+          <div class="top-actions">
+            <span class="save-status" id="saveStatus"><i></i> Waa la kaydiyey</span>
+            <button class="theme-toggle icon-button" id="themeToggle" type="button" aria-label="U beddel dark mode" title="U beddel dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button>
+            <button class="avatar" type="button" title="Kayd browser-kaaga">Q</button>
+          </div>
+        </header>
 
-    <div id="mediaResizeToolbar" class="media-resize-toolbar hidden">
-        <span>🖼️ Weyneyso/Yareyso:</span>
-        <button id="mediaDecrease">− Yaree</button>
-        <button id="mediaIncrease">+ Weynee</button>
-        <button id="mediaClose" style="background:#dc2626;">✖️</button>
-    </div>
+        <section class="dashboard-view" id="dashboardView">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">GOOBTAADA QORAALKA</p>
+              <h1>Buugaagtayda<span class="title-period">.</span></h1>
+              <p class="welcome-copy">Ku qor maalin kasta, ama dib u soo geli PDF iyo qoraal hore.</p>
+            </div>
+            <div class="welcome-actions">
+              <button class="secondary-button import-button" id="dashboardImportButton" type="button" aria-label="Soo geli qoraal" title="Soo geli qoraal"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4"/></svg> Soo geli qoraal</button>
+              <button class="primary-button" id="dashboardNewBook" type="button"><span>＋</span> Buug cusub</button>
+            </div>
+          </div>
 
-    <div id="editorArea" class="editor-area">
-        <div id="editor" contenteditable="true" class="editor">
-            <h1>Waad iska Tirtir kartaa qoraalkan</h1>
-            <h2>✨ Ku soo dhawow Qoraal Daqad Pro</h2>
-            <p>Halkan waxaad ku qori kartaa qoraal, ku dari kartaa sawiro, muqaal, ama audio.</p>
-            <p><strong>📌 Astaamaha:</strong> sawir ku soo tuur, qabo oo dhaqaaq, guji si aad u weyneyso, PDF-ku wuxuu sameeyaa bogag badan isagoo sii wata sawirada</p>
-            <p style="margin-top: 20px;">Ku qor qoraal dheer si aad u aragto bogag badan PDF-ka...</p>
+          <div class="dashboard-tools">
+            <div class="book-summary"><strong id="summaryCount">0 buug</strong><span> · fikradahaagu meel bay leeyihiin</span></div>
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="bookSearch" type="search" placeholder="Raadi buug..." autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+          </div>
+          <div class="book-grid" id="bookGrid"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-art" aria-hidden="true"><span>✎</span></div>
+            <h2>Sheekadaadu halkan ayay ka bilaabataa</h2>
+            <p>Samee buug cusub, fikradahaagana maalin kasta ku dar.</p>
+            <button class="primary-button" id="emptyNewBook" type="button">＋ Buug cusub</button>
+          </div>
+        </section>
+
+        <section class="editor-view" id="editorView" hidden>
+          <div class="editor-heading">
+            <div class="editor-title-wrap">
+              <input id="bookTitle" class="book-title-input" aria-label="Magaca buugga" maxlength="100" />
+              <div class="editor-meta">
+                <select id="bookFolderSelect" class="book-folder-select" aria-label="Folder-ka buugga"></select><span class="meta-dot">·</span>
+                <span id="wordCount">0 eray</span><span class="meta-dot">·</span>
+                <span id="lastEdited">Hadda la furay</span>
+              </div>
+            </div>
+            <div class="editor-actions">
+              <button class="secondary-button export-button" id="printButton" type="button" aria-label="Soo saar PDF" title="Soo saar PDF"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v4h14v-4"/></svg> Soo saar PDF</button>
+              <button class="secondary-button editor-import-button" id="editorImportButton" type="button" aria-label="Soo geli qoraal kale" title="Soo geli qoraal kale"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4"/></svg></button>
+              <button class="primary-button compact-button" id="editorNewBook" type="button">＋ <span class="button-label">Buug cusub</span></button>
+            </div>
+          </div>
+
+          <h1 class="print-title" id="printTitle"></h1>
+          <div class="writing-area" id="writingArea">
+            <div class="toolbar" role="toolbar" aria-label="Qalabka qoraalka">
+              <div class="toolbar-group">
+                <select id="fontFamily" aria-label="Nooca farta" title="Nooca farta">
+                  <option value="Georgia">Georgia</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Verdana">Verdana</option>
+                </select>
+                <select id="fontSize" aria-label="Cabbirka farta" title="Cabbirka farta">
+                  <option value="3">Caadi</option>
+                  <option value="2">Yar</option>
+                  <option value="4">Weyn</option>
+                  <option value="5">Aad u weyn</option>
+                </select>
+              </div>
+              <span class="toolbar-divider"></span>
+              <div class="toolbar-group format-buttons">
+                <button class="tool-button" data-command="bold" type="button" aria-label="Madow" title="Madow (Ctrl+B)"><b>B</b></button>
+                <button class="tool-button italic-button" data-command="italic" type="button" aria-label="Qallooc" title="Qallooc (Ctrl+I)"><i>I</i></button>
+                <button class="tool-button underline-button" data-command="underline" type="button" aria-label="Xariiq hoosta" title="Xariiq hoosta (Ctrl+U)">U</button>
+              </div>
+              <span class="toolbar-divider"></span>
+              <label class="color-control" title="Midabka qoraalka">
+                <span>A</span><input id="fontColor" type="color" value="#26352e" aria-label="Midabka qoraalka" />
+              </label>
+              <span class="toolbar-divider"></span>
+              <div class="toolbar-group">
+                <button class="tool-button align-button" data-command="justifyLeft" type="button" aria-label="Bidix u hagaaji" title="Bidix u hagaaji">≡</button>
+                <button class="tool-button align-button" data-command="justifyCenter" type="button" aria-label="Dhexe u hagaaji" title="Dhexe u hagaaji">☷</button>
+                <button class="tool-button" id="listButton" type="button" aria-label="Liis samee" title="Liis samee">•≡</button>
+                <button class="tool-button image-button" id="insertImageButton" type="button" aria-label="Sawir geli" title="Sawir geli">▧</button>
+              </div>
+              <span class="toolbar-spacer"></span>
+              <button class="daily-entry-button" id="dailyEntryButton" type="button"><span aria-hidden="true">✦</span> Qoraal maanta</button>
+            </div>
+            <article id="editor" class="document" contenteditable="true" spellcheck="true" data-placeholder="Qoraalkaagu halkan ayuu ka bilaabmaa..."></article>
+            <div class="text-tools" id="textTools" role="toolbar" aria-label="Habaynta qoraalka la xushay" hidden>
+              <button class="text-tool-button" id="selectionBoldButton" type="button" aria-label="Madow" title="Madow"><b>B</b></button>
+              <button class="text-tool-button italic-button" id="selectionItalicButton" type="button" aria-label="Qallooc" title="Qallooc"><i>I</i></button>
+              <button class="text-tool-button underline-button" id="selectionUnderlineButton" type="button" aria-label="Xariiq hoosta" title="Xariiq hoosta">U</button>
+              <span class="text-tools-divider" aria-hidden="true"></span>
+              <button class="text-tool-button" id="shrinkTextButton" type="button" aria-label="Qoraalka yaree" title="Qoraalka yaree">−</button>
+              <button class="text-tool-button" id="enlargeTextButton" type="button" aria-label="Qoraalka waynee" title="Qoraalka waynee">+</button>
+              <div class="text-color-menu">
+                <button class="text-tool-button text-color-button" id="textColorButton" type="button" aria-label="Midabka qoraalka" title="Midabka qoraalka">
+                  <span>A</span><i aria-hidden="true"></i>
+                </button>
+                <div class="text-color-palette" id="textColorPalette" role="group" aria-label="Dooro midabka qoraalka" hidden>
+                  <button class="text-color-swatch" type="button" data-color="#000000" aria-label="Madow" title="Madow"></button>
+                  <button class="text-color-swatch" type="button" data-color="#ffffff" aria-label="Caddaan" title="Caddaan"></button>
+                  <button class="text-color-swatch" type="button" data-color="#e53935" aria-label="Casaan" title="Casaan"></button>
+                  <button class="text-color-swatch" type="button" data-color="#1565c0" aria-label="Buluug" title="Buluug"></button>
+                  <button class="text-color-swatch" type="button" data-color="#fdd835" aria-label="Jaalle" title="Jaalle"></button>
+                  <button class="text-color-swatch" type="button" data-color="#2e7d32" aria-label="Cagaar" title="Cagaar"></button>
+                  <button class="text-color-swatch" type="button" data-color="#8e24aa" aria-label="Guduud" title="Guduud"></button>
+                  <button class="text-color-swatch" type="button" data-color="#ef6c00" aria-label="Oranji" title="Oranji"></button>
+                  <label class="custom-text-color" title="Midab kale">
+                    <span>+</span><input id="customTextColor" type="color" value="#26352e" aria-label="Dooro midab kale" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="image-tools" id="imageTools" role="toolbar" aria-label="Habaynta sawirka" hidden>
+              <button class="image-tool-button move-image-button" id="moveImageButton" type="button" draggable="true" aria-label="Jiido si aad sawirka u dhaqaajiso" title="Jiido si aad sawirka u dhaqaajiso">↕ <span>Dhaqaaji</span></button>
+              <button class="image-tool-button" id="alignImageLeftButton" type="button" aria-label="Sawirka bidix u hagaaji" title="Bidix u hagaaji">⇤</button>
+              <button class="image-tool-button" id="alignImageCenterButton" type="button" aria-label="Sawirka dhexda u hagaaji" title="Dhexda u hagaaji">↔</button>
+              <button class="image-tool-button" id="alignImageRightButton" type="button" aria-label="Sawirka midig u hagaaji" title="Midig u hagaaji">⇥</button>
+              <button class="image-tool-button" id="shrinkImageButton" type="button" aria-label="Sawirka yaree" title="Sawirka yaree">−</button>
+              <button class="image-tool-button" id="enlargeImageButton" type="button" aria-label="Sawirka waynee" title="Sawirka waynee">+</button>
+              <div class="image-row-menu">
+                <button class="image-tool-button" id="imageRowButton" type="button" aria-label="Sawirro saf geli" title="Sawirro saf geli">▤</button>
+                <div class="image-row-options" id="imageRowOptions" role="group" aria-label="Tirada sawirrada safka" hidden>
+                  <button type="button" data-image-columns="2">2 sawir</button>
+                  <button type="button" data-image-columns="3">3 sawir</button>
+                </div>
+              </div>
+              <button class="image-tool-button delete-image-button" id="deleteImageButton" type="button" aria-label="Sawirka tirtir" title="Sawirka tirtir">×</button>
+            </div>
+            <footer class="document-footer"><span>Qoraalkaagu si toos ah ayuu u kaydsamayaa</span><span id="documentWords">0 eray</span></footer>
+          </div>
+        </section>
+      </main>
+    </div>
+    <button class="menu-backdrop" id="menuBackdrop" type="button" aria-label="Xir menu-ga"></button>
+
+    <input id="importFile" type="file" accept=".pdf,.txt,.md,.markdown,.html,.htm,application/pdf,text/plain,text/markdown,text/html" hidden />
+    <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden />
+    <dialog class="modal" id="imageDialog">
+      <form method="dialog" id="imageForm">
+        <button class="modal-close" type="button" data-close-dialog aria-label="Xir">×</button>
+        <p class="eyebrow">KU DAR BUUGGA</p>
+        <h2>Sawir geli</h2>
+        <p class="modal-description">Sawir ka soo geli qalabkaaga ama geli link sawir oo toos ah.</p>
+        <button class="secondary-button upload-image-button" id="chooseImageButton" type="button"><span aria-hidden="true">↑</span> Ka dooro qalabkaaga</button>
+        <label class="form-label" for="imageUrl">Link-ga sawirka</label>
+        <input class="form-input" id="imageUrl" type="url" maxlength="2048" placeholder="https://tusaale.com/sawir.jpg" />
+        <label class="form-label" for="imageAlt">Sharaxaad (ikhtiyaari)</label>
+        <input class="form-input" id="imageAlt" maxlength="200" placeholder="Maxaa sawirka ka muuqda?" />
+        <p class="image-note">Sawirrada qalabkaaga waa la yareynayaa oo buugga ayaa lagu kaydinayaa. Link-yada sawirradu internet ayay u baahan yihiin.</p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>Ka noqo</button>
+          <button class="primary-button" id="insertImageUrlButton" type="submit">Geli sawirka <span>→</span></button>
         </div>
-    </div>
+      </form>
+    </dialog>
+    <dialog class="modal" id="bookDialog">
+      <form method="dialog" id="bookForm">
+        <button class="modal-close" type="button" data-close-dialog aria-label="Xir">×</button>
+        <p class="eyebrow">BILAAB FIKRAD CUSUB</p>
+        <h2>Buug cusub</h2>
+        <p class="modal-description">Magac u bixi buuggaaga. Waad beddeli kartaa wakhti kasta.</p>
+        <label class="form-label" for="newBookTitle">Magaca buugga</label>
+        <input class="form-input" id="newBookTitle" maxlength="100" placeholder="Tusaale: Safarkayga" required />
+        <label class="form-label" for="newBookFolder">Folder</label>
+        <select class="form-input" id="newBookFolder"></select>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>Ka noqo</button>
+          <button class="primary-button" type="submit">Samee buugga <span>→</span></button>
+        </div>
+      </form>
+    </dialog>
 
-    <div class="toolbar">
-        <button id="saveAsPDF" class="btn-primary" style="background:#2b4c7c; color:white;">📄 PDF soo dejiso (bogag badan)</button>
-        <button id="saveAsTXT" class="btn-primary">📝 TXT soo dejiso</button>
-        <div class="tool-group"><span>🏷️ Magac:</span><input type="text" id="fileName" value="my_document" class="filename-input"><span>.pdf</span></div>
-        <button id="clearEditor" class="btn-danger">🗑️ Nadiifi</button>
-    </div>
-    <div class="status"><span class="status-icon">✅</span><span class="status-text">Ready | PDF bogag badan sameeya, sawirada sii wata</span></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-    // DOM Elements
-    const editor = document.getElementById('editor');
-    const fontSizeSpan = document.getElementById('currentFontSize');
-    const decreaseFont = document.getElementById('decreaseFont');
-    const increaseFont = document.getElementById('increaseFont');
-    const textColorPicker = document.getElementById('textColor');
-    const bgColorPicker = document.getElementById('bgColor');
-    const resetColorsBtn = document.getElementById('resetColors');
-    const darkToggle = document.getElementById('darkModeToggle');
-    const savePDF = document.getElementById('saveAsPDF');
-    const saveTXT = document.getElementById('saveAsTXT');
-    const fileNameInput = document.getElementById('fileName');
-    const clearBtn = document.getElementById('clearEditor');
-    const alignLeft = document.getElementById('alignLeft');
-    const alignCenter = document.getElementById('alignCenter');
-    const alignRight = document.getElementById('alignRight');
-    const imageUpload = document.getElementById('imageUpload');
-    const videoUpload = document.getElementById('videoUpload');
-    const audioUpload = document.getElementById('audioUpload');
-    const editorArea = document.getElementById('editorArea');
-    const selectedToolbarDiv = document.getElementById('selectedToolbar');
-    const selectedInc = document.getElementById('selectedIncrease');
-    const selectedDec = document.getElementById('selectedDecrease');
-    const selectedColorInput = document.getElementById('selectedColor');
-    const selectedClearBtn = document.getElementById('selectedClear');
-    const statusTextSpan = document.querySelector('.status-text');
-    const statusIconSpan = document.querySelector('.status-icon');
-    const mediaResizeToolbar = document.getElementById('mediaResizeToolbar');
-    const mediaDecrease = document.getElementById('mediaDecrease');
-    const mediaIncrease = document.getElementById('mediaIncrease');
-    const mediaClose = document.getElementById('mediaClose');
-    
-    let currentSelectedMedia = null;
-    let currentFont = 14;
-
-    // Font Size
-    function updateFontUI() {
-        editor.style.fontSize = currentFont + 'px';
-        fontSizeSpan.innerText = currentFont;
-    }
-    decreaseFont.addEventListener('click', () => { if(currentFont > 8) { currentFont -= 2; updateFontUI(); showStatus(`Font: ${currentFont}px`, 'info'); } });
-    increaseFont.addEventListener('click', () => { if(currentFont < 48) { currentFont += 2; updateFontUI(); showStatus(`Font: ${currentFont}px`, 'info'); } });
-    
-    // Colors
-    textColorPicker.addEventListener('input', () => { editor.style.color = textColorPicker.value; showStatus(`Midabka qoraalka waa la bedelay`, 'info'); });
-    bgColorPicker.addEventListener('input', () => { editor.style.backgroundColor = bgColorPicker.value; showStatus(`Background-ka waa la bedelay`, 'info'); });
-    resetColorsBtn.addEventListener('click', () => {
-        editor.style.color = '';
-        editor.style.backgroundColor = '';
-        textColorPicker.value = '#000000';
-        bgColorPicker.value = '#ffffff';
-        if(document.body.classList.contains('dark-mode')) editor.style.color = '#e2e8f0';
-        showStatus('Colors reset', 'success');
-    });
-
-    // Alignment
-    function applyAlignment(align, activeBtn) {
-        const sel = window.getSelection();
-        if(sel.rangeCount && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
-            const range = sel.getRangeAt(0);
-            const contents = range.extractContents();
-            const wrapper = document.createElement('div');
-            wrapper.style.textAlign = align;
-            wrapper.appendChild(contents);
-            range.insertNode(wrapper);
-            sel.removeAllRanges();
-            const newRange = document.createRange();
-            newRange.selectNodeContents(wrapper);
-            sel.addRange(newRange);
-            showStatus(`Alignment ${align} to selection`, 'success');
-        } else {
-            editor.style.textAlign = align;
-            showStatus(`Alignment ${align} to document`, 'info');
-        }
-        [alignLeft, alignCenter, alignRight].forEach(btn => btn.classList.remove('active'));
-        activeBtn.classList.add('active');
-    }
-    alignLeft.addEventListener('click', () => applyAlignment('left', alignLeft));
-    alignCenter.addEventListener('click', () => applyAlignment('center', alignCenter));
-    alignRight.addEventListener('click', () => applyAlignment('right', alignRight));
-
-    // Dark Mode
-    function setDarkMode(isDark) {
-        document.body.classList.toggle('dark-mode', isDark);
-        const toggleText = darkToggle.querySelector('.toggle-text');
-        const toggleIcon = darkToggle.querySelector('.toggle-icon');
-        toggleText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-        toggleIcon.textContent = isDark ? '☀️' : '🌙';
-        localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
-        if(!editor.style.color) editor.style.color = isDark ? '#e2e8f0' : '#111';
-        if(!editor.style.backgroundColor) editor.style.backgroundColor = isDark ? '#1e293b' : '#ffffff';
-        showStatus(`${isDark ? 'Dark' : 'Light'} mode`, 'success');
-    }
-    darkToggle.addEventListener('click', () => setDarkMode(!document.body.classList.contains('dark-mode')));
-    if(localStorage.getItem('darkMode') === 'enabled') setDarkMode(true);
-
-    // Draggable Media
-    function makeElementDraggable(element) {
-        if(!element || element.getAttribute('data-draggable-set') === 'true') return;
-        element.setAttribute('data-draggable-set', 'true');
-        element.setAttribute('draggable', 'false');
-        
-        let isDragging = false;
-        let startX, startY, initialLeft, initialTop;
-        
-        if(window.getComputedStyle(element).position === 'static') element.style.position = 'relative';
-        
-        const startDrag = (clientX, clientY) => {
-            isDragging = true;
-            startX = clientX;
-            startY = clientY;
-            const rect = element.getBoundingClientRect();
-            const parentRect = editor.getBoundingClientRect();
-            initialLeft = rect.left - parentRect.left;
-            initialTop = rect.top - parentRect.top;
-            element.style.left = initialLeft + 'px';
-            element.style.top = initialTop + 'px';
-            element.style.cursor = 'grabbing';
-        };
-        
-        const onDrag = (clientX, clientY) => {
-            if(!isDragging) return;
-            const dx = clientX - startX;
-            const dy = clientY - startY;
-            let newLeft = initialLeft + dx;
-            let newTop = initialTop + dy;
-            const editorRect = editor.getBoundingClientRect();
-            const elemRect = element.getBoundingClientRect();
-            newLeft = Math.max(0, Math.min(newLeft, editorRect.width - elemRect.width));
-            newTop = Math.max(0, Math.min(newTop, editorRect.height - elemRect.height));
-            element.style.left = newLeft + 'px';
-            element.style.top = newTop + 'px';
-        };
-        
-        const stopDrag = () => { isDragging = false; element.style.cursor = 'grab'; };
-        
-        element.addEventListener('mousedown', (e) => {
-            if(e.target !== element) return;
-            e.preventDefault();
-            startDrag(e.clientX, e.clientY);
-            document.addEventListener('mousemove', onMouseMove);
-            document.addEventListener('mouseup', onMouseUp);
-        });
-        const onMouseMove = (e) => onDrag(e.clientX, e.clientY);
-        const onMouseUp = () => { stopDrag(); document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); };
-        
-        element.addEventListener('touchstart', (e) => {
-            if(e.target !== element) return;
-            e.preventDefault();
-            const touch = e.touches[0];
-            startDrag(touch.clientX, touch.clientY);
-            document.addEventListener('touchmove', onTouchMove);
-            document.addEventListener('touchend', onTouchEnd);
-        }, { passive: false });
-        const onTouchMove = (e) => { e.preventDefault(); const touch = e.touches[0]; onDrag(touch.clientX, touch.clientY); };
-        const onTouchEnd = (e) => { e.preventDefault(); stopDrag(); document.removeEventListener('touchmove', onTouchMove); document.removeEventListener('touchend', onTouchEnd); };
-        
-        element.style.cursor = 'grab';
-        element.addEventListener('click', (e) => { e.stopPropagation(); currentSelectedMedia = element; mediaResizeToolbar.classList.remove('hidden'); });
-    }
-
-    // Resize Media
-    function resizeMedia(delta) {
-        if(!currentSelectedMedia) return;
-        let currentWidth = currentSelectedMedia.offsetWidth;
-        let newWidth = currentWidth + delta;
-        newWidth = Math.min(500, Math.max(50, newWidth));
-        currentSelectedMedia.style.width = newWidth + 'px';
-        currentSelectedMedia.style.maxWidth = newWidth + 'px';
-        currentSelectedMedia.style.height = 'auto';
-        showStatus(`Sawirka size: ${newWidth}px`, 'info');
-    }
-    mediaIncrease.addEventListener('click', () => resizeMedia(30));
-    mediaDecrease.addEventListener('click', () => resizeMedia(-30));
-    mediaClose.addEventListener('click', () => { mediaResizeToolbar.classList.add('hidden'); currentSelectedMedia = null; });
-    document.addEventListener('click', (e) => {
-        if(currentSelectedMedia && !mediaResizeToolbar.contains(e.target) && e.target !== currentSelectedMedia) {
-            mediaResizeToolbar.classList.add('hidden');
-            currentSelectedMedia = null;
-        }
-    });
-
-    // Insert Media
-    function insertMediaAtCursor(file, type) {
-        console.log('=== INSERT MEDIA DEBUG ===');
-        console.log('Type:', type, 'File:', file.name, 'Size:', file.size, 'Type:', file.type);
-        
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            console.log('FileReader onload fired');
-            console.log('Result exists:', !!e.target.result);
-            console.log('Result length:', e.target.result ? e.target.result.length : 'empty');
-            
-            if(!e.target.result || e.target.result.length === 0) {
-                showStatus('Error: Empty file data', 'error');
-                console.error('Empty result!');
-                return;
-            }
-            
-            let el;
-            let container = document.createElement('div');
-            container.style.display = 'inline-block';
-            container.style.margin = '10px 5px';
-            container.style.verticalAlign = 'top';
-            container.setAttribute('data-media-type', type);
-            container.setAttribute('data-filename', file.name);
-            
-            if(type === 'image') {
-                el = document.createElement('img');
-                el.src = e.target.result;
-                el.style.maxWidth = '280px';
-                el.style.maxHeight = '220px';
-                el.style.borderRadius = '12px';
-                el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
-                container.appendChild(el);
-                console.log('Image element created, src length:', el.src.length);
-            } else if(type === 'video') {
-                el = document.createElement('video');
-                el.src = e.target.result;
-                el.controls = true;
-                el.style.maxWidth = '320px';
-                el.style.maxHeight = '220px';
-                el.style.borderRadius = '12px';
-                el.setAttribute('playsinline', '');
-                el.setAttribute('preload', 'metadata');
-                
-                // Video wrapper with label
-                const videoWrapper = document.createElement('div');
-                videoWrapper.style.cssText = 'background:linear-gradient(135deg,#1e3c72,#2a5298);padding:6px;border-radius:16px;display:inline-block;';
-                const videoLabel = document.createElement('div');
-                videoLabel.style.cssText = 'color:white;font-size:11px;text-align:center;margin-bottom:4px;';
-                videoLabel.textContent = '🎬 Video - ' + file.name;
-                videoWrapper.appendChild(videoLabel);
-                videoWrapper.appendChild(el);
-                container.appendChild(videoWrapper);
-                console.log('Video element created, src length:', el.src.length);
-            } else {
-                el = document.createElement('audio');
-                el.src = e.target.result;
-                el.controls = true;
-                el.style.margin = '8px 0';
-                el.style.width = '280px';
-                // Audio wrapper with label
-                const audioWrapper = document.createElement('div');
-                audioWrapper.style.cssText = 'background:linear-gradient(135deg,#11998e,#38ef7d);padding:6px 12px;border-radius:12px;display:inline-block;margin-top:8px;';
-                const audioLabel = document.createElement('span');
-                audioLabel.style.cssText = 'color:white;font-size:11px;margin-right:8px;';
-                audioLabel.textContent = '🎵 Audio - ' + file.name;
-                audioWrapper.appendChild(audioLabel);
-                audioWrapper.appendChild(el);
-                container.appendChild(audioWrapper);
-                console.log('Audio element created, src length:', el.src.length);
-            }
-            
-            // Insert into editor
-            const selection = window.getSelection();
-            if(selection.rangeCount > 0 && editor.contains(selection.anchorNode)) {
-                const range = selection.getRangeAt(0);
-                range.deleteContents();
-                range.insertNode(container);
-                range.collapse(false);
-                console.log('Inserted via selection');
-            } else {
-                editor.appendChild(container);
-                editor.appendChild(document.createElement('br'));
-                console.log('Appended to editor');
-            }
-            
-            if(type === 'image' || type === 'video') makeElementDraggable(el);
-            showStatus(`${type} added! ${file.name}`, 'success');
-            console.log('=== END INSERT MEDIA ===');
-        };
-        reader.onerror = (err) => {
-            console.error('FileReader error:', err);
-            showStatus('Error reading file: ' + err.message, 'error');
-        };
-        reader.readAsDataURL(file);
-    }
-
-    // Drag & Drop
-    editorArea.addEventListener('dragover', (e) => { e.preventDefault(); editorArea.classList.add('drag-over'); });
-    editorArea.addEventListener('dragleave', () => editorArea.classList.remove('drag-over'));
-    editorArea.addEventListener('drop', (e) => {
-        e.preventDefault();
-        editorArea.classList.remove('drag-over');
-        const files = e.dataTransfer.files;
-        if(files.length) {
-            const f = files[0];
-            if(f.type.startsWith('image/')) insertMediaAtCursor(f, 'image');
-            else if(f.type.startsWith('video/')) insertMediaAtCursor(f, 'video');
-            else if(f.type.startsWith('audio/')) insertMediaAtCursor(f, 'audio');
-            else showStatus('Unsupported file', 'error');
-        }
-    });
-
-    imageUpload.addEventListener('change', (e) => { if(e.target.files[0]) insertMediaAtCursor(e.target.files[0], 'image'); e.target.value=''; });
-    videoUpload.addEventListener('change', (e) => { if(e.target.files[0]) insertMediaAtCursor(e.target.files[0], 'video'); e.target.value=''; });
-    audioUpload.addEventListener('change', (e) => { if(e.target.files[0]) insertMediaAtCursor(e.target.files[0], 'audio'); e.target.value=''; });
-
-    // YouTube Link Handler
-    const youtubeLinkInput = document.getElementById('youtubeLink');
-    const addYoutubeBtn = document.getElementById('addYoutubeBtn');
-    
-    addYoutubeBtn.addEventListener('click', () => {
-        let url = youtubeLinkInput.value.trim();
-        if(!url) {
-            showStatus('Geli YouTube link', 'error');
-            return;
-        }
-        
-        // Convert to embed URL
-        let videoId = '';
-        if(url.includes('youtu.be/')) {
-            videoId = url.split('youtu.be/')[1]?.split('?')[0];
-        } else if(url.includes('youtube.com/watch')) {
-            videoId = url.split('v=')[1]?.split('&')[0];
-        } else if(url.includes('youtube.com/shorts')) {
-            videoId = url.split('shorts/')[1]?.split('?')[0];
-        }
-        
-        if(videoId) {
-            const embedUrl = `https://www.youtube.com/embed/${videoId}`;
-            const iframe = document.createElement('iframe');
-            iframe.src = embedUrl;
-            iframe.style.width = '320px';
-            iframe.style.height = '180px';
-            iframe.style.borderRadius = '12px';
-            iframe.style.border = 'none';
-            iframe.style.margin = '8px';
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-            iframe.setAttribute('allowfullscreen', '');
-            iframe.setAttribute('data-youtube-id', videoId);
-            
-            const container = document.createElement('div');
-            container.style.display = 'inline-block';
-            container.style.margin = '10px 5px';
-            container.setAttribute('data-media-type', 'youtube');
-            container.setAttribute('data-filename', 'YouTube Video');
-            
-            const label = document.createElement('div');
-            label.style.cssText = 'background:#ff0000;color:white;font-size:11px;padding:4px 8px;border-radius:8px 8px 0 0;display:inline-block;';
-            label.textContent = '▶ YouTube';
-            container.appendChild(label);
-            container.appendChild(iframe);
-            
-            editor.appendChild(container);
-            editor.appendChild(document.createElement('br'));
-            youtubeLinkInput.value = '';
-            showStatus('YouTube video added!', 'success');
-        } else {
-            showStatus('Invalid YouTube link', 'error');
-        }
-    });
-    
-    youtubeLinkInput.addEventListener('keypress', (e) => {
-        if(e.key === 'Enter') addYoutubeBtn.click();
-    });
-
-    // Selected Text
-    function applyToSelected(callback) {
-        const sel = window.getSelection();
-        if(sel.rangeCount && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
-            const range = sel.getRangeAt(0);
-            const content = range.extractContents();
-            const wrapper = document.createElement('span');
-            callback(wrapper);
-            wrapper.appendChild(content);
-            range.insertNode(wrapper);
-            sel.removeAllRanges();
-            const newRange = document.createRange();
-            newRange.selectNodeContents(wrapper);
-            sel.addRange(newRange);
-            showStatus('Applied to selected text', 'success');
-        } else showStatus('Marka hore qoraal select/garee', 'error');
-    }
-    selectedInc.addEventListener('click', () => applyToSelected(w => { let s = parseInt(w.style.fontSize) || 14; w.style.fontSize = (s+4)+'px'; }));
-    selectedDec.addEventListener('click', () => applyToSelected(w => { let s = parseInt(w.style.fontSize) || 14; w.style.fontSize = Math.max(8, s-4)+'px'; }));
-    selectedColorInput.addEventListener('input', (e) => applyToSelected(w => w.style.color = e.target.value));
-    selectedClearBtn.addEventListener('click', () => {
-        const sel = window.getSelection();
-        if(sel.rangeCount && !sel.isCollapsed) {
-            const range = sel.getRangeAt(0);
-            const parent = range.commonAncestorContainer.parentElement;
-            if(parent && parent.style) { parent.style.fontSize = ''; parent.style.color = ''; }
-            showStatus('Cleared formatting', 'info');
-            selectedToolbarDiv.classList.add('hidden');
-        }
-    });
-    document.addEventListener('selectionchange', () => {
-        const sel = window.getSelection();
-        if(sel.rangeCount && !sel.isCollapsed && editor.contains(sel.anchorNode)) selectedToolbarDiv.classList.remove('hidden');
-        else selectedToolbarDiv.classList.add('hidden');
-    });
-
-    // ========== PDF SAVING - MULTI PAGE WITH PROPER FLOW ==========
-    savePDF.addEventListener('click', async () => {
-        try {
-            let name = fileNameInput.value.trim() || 'my_document';
-            if(!name.endsWith('.pdf')) name += '.pdf';
-            
-            showStatus('Preparing PDF with multiple pages...', 'info');
-            
-            // Get current editor styles
-            const editorBgColor = editor.style.backgroundColor || (document.body.classList.contains('dark-mode') ? '#1e293b' : '#ffffff');
-            const editorTextColor = editor.style.color || (document.body.classList.contains('dark-mode') ? '#e2e8f0' : '#000000');
-            const editorFontSize = editor.style.fontSize || '14px';
-            const editorTextAlign = editor.style.textAlign || 'left';
-            
-            // Create clone with exact styles - wider for better rendering
-            const captureDiv = document.createElement('div');
-            captureDiv.style.position = 'absolute';
-            captureDiv.style.left = '-9999px';
-            captureDiv.style.top = '-9999px';
-            captureDiv.style.width = '800px';
-            captureDiv.style.padding = '40px';
-            captureDiv.style.backgroundColor = editorBgColor;
-            captureDiv.style.color = editorTextColor;
-            captureDiv.style.fontSize = editorFontSize;
-            captureDiv.style.fontFamily = "system-ui, 'Segoe UI', Arial, sans-serif";
-            captureDiv.style.lineHeight = '1.6';
-            captureDiv.style.textAlign = editorTextAlign;
-            captureDiv.innerHTML = editor.innerHTML;
-            
-            // Handle video and audio for PDF - create clickable download links that open in browser
-            captureDiv.querySelectorAll('iframe[data-youtube-id]').forEach(iframe => {
-                const videoId = iframe.getAttribute('data-youtube-id');
-                const youtubeUrl = `https://www.youtube.com/watch?v=${videoId}`;
-                
-                const linkContainer = document.createElement('div');
-                linkContainer.style.cssText = `
-                    display: inline-block !important;
-                    text-align: center !important;
-                    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%) !important;
-                    border-radius: 16px !important;
-                    padding: 25px 40px !important;
-                    margin: 12px 8px !important;
-                    color: #ffffff !important;
-                    font-family: Arial, sans-serif !important;
-                    min-width: 300px !important;
-                    max-width: 350px !important;
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
-                `;
-                
-                linkContainer.innerHTML = `
-                    <div style="font-size: 48px; margin: 0 auto 15px; line-height: 1;">▶️</div>
-                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffffff;">YOUTUBE VIDEO</div>
-                    <div style="font-size: 13px; margin-bottom: 12px; color: #e0e0e0;">📺 YouTube</div>
-                    <a href="${youtubeUrl}" target="_blank" style="font-size: 12px; background: rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 25px; display: inline-block; color: #ffffff; font-weight: bold; text-decoration: none; cursor: pointer;">
-                        ▶️ Click to Play on YouTube
-                    </a>
-                    <div style="font-size: 11px; margin-top: 10px; opacity: 0.8; color: #cccccc;">
-                        Opens in YouTube • Watch online
-                    </div>
-                `;
-                iframe.parentNode.replaceChild(linkContainer, iframe);
-            });
-            
-            captureDiv.querySelectorAll('video').forEach(video => {
-                // Get video source - try data-filename attribute first, then src
-                let videoSrc = video.src || video.currentSrc || '';
-                const container = video.closest('[data-media-type]');
-                const fileName = (container && container.getAttribute('data-filename')) || videoSrc.split('/').pop() || 'video.mp4';
-                
-                console.log('PDF Video src:', videoSrc.substring(0, 50) + '...');
-                console.log('PDF Video filename:', fileName);
-                
-                // Create clickable link for video
-                const linkContainer = document.createElement('div');
-                linkContainer.style.cssText = `
-                    display: inline-block !important;
-                    text-align: center !important;
-                    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
-                    border-radius: 16px !important;
-                    padding: 25px 40px !important;
-                    margin: 12px 8px !important;
-                    color: #ffffff !important;
-                    font-family: Arial, sans-serif !important;
-                    min-width: 300px !important;
-                    max-width: 350px !important;
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
-                `;
-                
-                // Only create link if we have a valid src
-                if(videoSrc && videoSrc.length > 10) {
-                    linkContainer.innerHTML = `
-                        <div style="font-size: 48px; margin: 0 auto 15px; line-height: 1;">🎬</div>
-                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffffff;">MUQAAL VIDEO</div>
-                        <div style="font-size: 13px; margin-bottom: 12px; color: #e0e0e0;">📁 ${fileName}</div>
-                        <a href="${videoSrc}" target="_blank" style="font-size: 12px; background: rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 25px; display: inline-block; color: #ffffff; font-weight: bold; text-decoration: none; cursor: pointer;">
-                            ⬇️ Click to Open Video
-                        </a>
-                        <div style="font-size: 11px; margin-top: 10px; opacity: 0.8; color: #cccccc;">
-                            Video file • Click to play in new tab
-                        </div>
-                    `;
-                } else {
-                    linkContainer.innerHTML = `
-                        <div style="font-size: 48px; margin: 0 auto 15px; line-height: 1;">🎬</div>
-                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffffff;">MUQAAL VIDEO</div>
-                        <div style="font-size: 13px; margin-bottom: 12px; color: #e0e0e0;">📁 ${fileName}</div>
-                        <div style="font-size: 12px; background: rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 25px; display: inline-block; color: #ffffff;">
-                            📎 Video Attached
-                        </div>
-                    `;
-                }
-                video.parentNode.replaceChild(linkContainer, video);
-            });
-            
-            captureDiv.querySelectorAll('audio').forEach(audio => {
-                // Get audio source
-                let audioSrc = audio.src || audio.currentSrc || '';
-                const container = audio.closest('[data-media-type]');
-                const fileName = (container && container.getAttribute('data-filename')) || audioSrc.split('/').pop() || 'audio.mp3';
-                
-                console.log('PDF Audio src:', audioSrc.substring(0, 50) + '...');
-                console.log('PDF Audio filename:', fileName);
-                
-                // Create clickable link for audio
-                const linkContainer = document.createElement('div');
-                linkContainer.style.cssText = `
-                    display: inline-block !important;
-                    text-align: center !important;
-                    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
-                    border-radius: 16px !important;
-                    padding: 25px 40px !important;
-                    margin: 12px 8px !important;
-                    color: #ffffff !important;
-                    font-family: Arial, sans-serif !important;
-                    min-width: 300px !important;
-                    max-width: 350px !important;
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
-                `;
-                
-                if(audioSrc && audioSrc.length > 10) {
-                    linkContainer.innerHTML = `
-                        <div style="font-size: 48px; margin: 0 auto 15px; line-height: 1;">🎵</div>
-                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffffff;">MUQAAL AUDIO</div>
-                        <div style="font-size: 13px; margin-bottom: 12px; color: #e0e0e0;">📁 ${fileName}</div>
-                        <a href="${audioSrc}" target="_blank" style="font-size: 12px; background: rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 25px; display: inline-block; color: #ffffff; font-weight: bold; text-decoration: none; cursor: pointer;">
-                            ⬇️ Click to Open Audio
-                        </a>
-                        <div style="font-size: 11px; margin-top: 10px; opacity: 0.8; color: #cccccc;">
-                            Audio file • Click to play in new tab
-                        </div>
-                    `;
-                } else {
-                    linkContainer.innerHTML = `
-                        <div style="font-size: 48px; margin: 0 auto 15px; line-height: 1;">🎵</div>
-                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffffff;">MUQAAL AUDIO</div>
-                        <div style="font-size: 13px; margin-bottom: 12px; color: #e0e0e0;">📁 ${fileName}</div>
-                        <div style="font-size: 12px; background: rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 25px; display: inline-block; color: #ffffff;">
-                            📎 Audio Attached
-                        </div>
-                    `;
-                }
-                audio.parentNode.replaceChild(linkContainer, audio);
-            });
-            
-            // Ensure images fit within page width
-            captureDiv.querySelectorAll('img, video').forEach(el => {
-                el.style.maxWidth = '100%';
-                el.style.height = 'auto';
-            });
-            
-            document.body.appendChild(captureDiv);
-            
-            // Render to canvas
-            const canvas = await html2canvas(captureDiv, {
-                scale: 2,
-                backgroundColor: editorBgColor,
-                logging: false,
-                useCORS: true,
-                allowTaint: false
-            });
-            
-            document.body.removeChild(captureDiv);
-            
-            // PDF setup
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF({
-                orientation: 'portrait',
-                unit: 'mm',
-                format: 'a4'
-            });
-            
-            const imgWidth = 210; // A4 width in mm
-            const pageHeight = 297; // A4 height in mm
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            
-            let heightLeft = imgHeight;
-            let position = 0;
-            let pageNum = 1;
-            
-            // Add first page
-            pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
-            heightLeft -= pageHeight;
-            
-            // Add additional pages if content exceeds one page
-            while (heightLeft > 0) {
-                position = heightLeft - imgHeight;
-                pdf.addPage();
-                pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
-                heightLeft -= pageHeight;
-                pageNum++;
-            }
-            
-            pdf.save(name);
-            showStatus(`PDF saved! ${pageNum} page(s) - Colors and images preserved`, 'success');
-            
-        } catch(error) {
-            console.error('PDF error:', error);
-            showStatus('PDF error: ' + error.message, 'error');
-        }
-    });
-
-    // TXT Save
-    saveTXT.addEventListener('click', () => {
-        let name = fileNameInput.value.trim() || 'my_document';
-        if(!name.endsWith('.txt')) name += '.txt';
-        const plainText = editor.innerText || editor.textContent;
-        const blob = new Blob([plainText], {type: 'text/plain'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showStatus(`TXT saved: ${name}`, 'success');
-    });
-    
-    clearBtn.addEventListener('click', () => { if(confirm("Ma hubtaa inaad nadiifiso dhammaan?")) { editor.innerHTML = '<p><em>Qoraal cusub halkan ku qor...</em></p>'; showStatus('Editor cleared', 'info'); } });
-
-    function showStatus(msg, type) {
-        statusTextSpan.textContent = msg;
-        if(type === 'error') statusIconSpan.textContent = '❌';
-        else if(type === 'success') statusIconSpan.textContent = '✅';
-        else statusIconSpan.textContent = 'ℹ️';
-        setTimeout(() => {
-            if(statusTextSpan.textContent === msg) {
-                statusIconSpan.textContent = '✅';
-                statusTextSpan.textContent = 'Ready | PDF bogag badan sameeya, sawirada sii wata';
-            }
-        }, 3000);
-    }
-
-    // Observer for new media
-    const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-            mutation.addedNodes.forEach((node) => {
-                if(node.nodeType === 1) {
-                    if(node.tagName === 'IMG' || node.tagName === 'VIDEO') makeElementDraggable(node);
-                    node.querySelectorAll && node.querySelectorAll('img, video').forEach(el => makeElementDraggable(el));
-                }
-            });
-        });
-    });
-    observer.observe(editor, { childList: true, subtree: true });
-    setTimeout(() => { document.querySelectorAll('#editor img, #editor video').forEach(el => makeElementDraggable(el)); }, 100);
-
-    updateFontUI();
-    editor.style.lineHeight = '1.6';
-    showStatus('Ready! PDF wuxuu sameeyaa bogag badan isagoo sii wata sawirada', 'success');
-</script>
-</body>
+    <dialog class="modal folder-modal" id="folderDialog">
+      <form method="dialog" id="folderForm">
+        <button class="modal-close" type="button" data-close-dialog aria-label="Xir">×</button>
+        <p class="eyebrow">HABAYNTA</p>
+        <h2>Folder cusub</h2>
+        <p class="modal-description">Buugaagtaada isku mawduuca ah meel isugu gee.</p>
+        <label class="form-label" for="newFolderName">Magaca folder-ka</label>
+        <input class="form-input" id="newFolderName" maxlength="40" placeholder="Tusaale: Sheekooyin" required />
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>Ka noqo</button>
+          <button class="primary-button" type="submit">Samee folder <span>→</span></button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
 </html>
+<script>
+    const STORAGE_KEY = "qoraal-app-v1";
+const defaultFolders = ["Sheekooyin", "Fikrado", "Qoraallo"];
+const appBaseUrl = new URL(".", document.currentScript?.src || document.baseURI);
+const pdfJsCdnBaseUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+
+const state = loadState();
+let activeView = "dashboard";
+let activeFolder = null;
+let activeBookId = null;
+let saveTimer;
+let toastTimer;
+let pdfLibraryUrl = null;
+
+const el = (id) => document.getElementById(id);
+const dashboardView = el("dashboardView");
+const editorView = el("editorView");
+const editor = el("editor");
+const imageTools = el("imageTools");
+const imageRowOptions = el("imageRowOptions");
+const textTools = el("textTools");
+const textColorPalette = el("textColorPalette");
+const bookDialog = el("bookDialog");
+const folderDialog = el("folderDialog");
+const imageDialog = el("imageDialog");
+const saveStatus = el("saveStatus");
+const THEME_KEY = "qoraal-theme";
+let savedEditorRange = null;
+let savedTextRange = null;
+let selectedImage = null;
+let movingImage = null;
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  el("themeIcon").textContent = isDark ? "☀" : "☾";
+  el("themeToggle").setAttribute("aria-label", isDark ? "U beddel white mode" : "U beddel dark mode");
+  el("themeToggle").title = isDark ? "U beddel white mode" : "U beddel dark mode";
+  document.querySelector('meta[name="theme-color"]').content = isDark ? "#171d19" : "#f5f4f0";
+}
+
+function toggleMobileMenu(forceOpen) {
+  const sidebar = el("sidebar");
+  const open = typeof forceOpen === "boolean" ? forceOpen : !sidebar.classList.contains("open");
+  sidebar.classList.toggle("open", open);
+  el("menuBackdrop").classList.toggle("visible", open);
+  el("mobileMenuButton").setAttribute("aria-expanded", String(open));
+}
+
+try {
+  setTheme(localStorage.getItem(THEME_KEY));
+} catch (error) {
+  console.error("Mawduuca browser-ka lama akhrin karin:", error);
+  setTheme("light");
+}
+
+function loadState() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (stored && Array.isArray(stored.books) && Array.isArray(stored.folders)) {
+      return { books: stored.books, folders: stored.folders };
+    }
+  } catch (error) {
+    console.error("Kaydka qoraalka lama akhrin karin:", error);
+  }
+  return { books: [], folders: [...defaultFolders] };
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveStatus.classList.remove("saving", "error");
+    saveStatus.innerHTML = "<i></i> Waa la kaydiyey";
+  } catch (error) {
+    console.error("Kaydinta qoraalka way fashilantay:", error);
+    saveStatus.classList.remove("saving");
+    saveStatus.classList.add("error");
+    saveStatus.innerHTML = "<i></i> Kaydintu way fashilantay";
+    showToast("Kaydintu way fashilantay. Hubi booska browser-kaaga.");
+  }
+}
+
+function queueSave() {
+  saveStatus.classList.remove("error");
+  saveStatus.classList.add("saving");
+  saveStatus.innerHTML = "<i></i> Waa la kaydinayaa...";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persistState, 350);
+}
+
+function createId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function formatDate(value) {
+  if (!value) return "Weli waxba lama qorin";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Weli waxba lama qorin";
+  return new Intl.DateTimeFormat("so-SO", { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+function getWordCount(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+function currentBook() {
+  return state.books.find((book) => book.id === activeBookId);
+}
+
+function showToast(message) {
+  const toast = el("toast");
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+}
+
+function safeText(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function getSafeImageUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function renderFolders() {
+  const folderList = el("folderList");
+  folderList.replaceChildren();
+  state.folders.forEach((folder) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `folder-link${activeFolder === folder ? " active" : ""}`;
+    button.innerHTML = `<span class="folder-glyph" aria-hidden="true">▰</span><span>${safeText(folder)}</span>`;
+    button.addEventListener("click", () => {
+      activeFolder = activeFolder === folder ? null : folder;
+      activeView = "dashboard";
+      showDashboard();
+    });
+    folderList.appendChild(button);
+  });
+  updateFolderChoices();
+}
+
+function updateFolderChoices() {
+  const bookSelect = el("newBookFolder");
+  const selected = bookSelect.value;
+  bookSelect.replaceChildren(new Option("Aan la habayn", ""));
+  state.folders.forEach((folder) => bookSelect.add(new Option(folder, folder)));
+  if (state.folders.includes(selected)) bookSelect.value = selected;
+
+  const folderSelect = el("bookFolderSelect");
+  if (folderSelect) {
+    const bookFolder = currentBook()?.folder || "";
+    folderSelect.replaceChildren(new Option("Aan la habayn", ""));
+    state.folders.forEach((folder) => folderSelect.add(new Option(folder, folder)));
+    folderSelect.value = state.folders.includes(bookFolder) ? bookFolder : "";
+  }
+}
+
+function renderDashboard() {
+  const grid = el("bookGrid");
+  const query = el("bookSearch").value.trim().toLocaleLowerCase("so");
+  const books = state.books.filter((book) => {
+    const matchesFolder = !activeFolder || book.folder === activeFolder;
+    const matchesSearch = !query || `${book.title} ${book.folder || ""}`.toLocaleLowerCase("so").includes(query);
+    return matchesFolder && matchesSearch;
+  });
+  grid.replaceChildren();
+  books.forEach((book) => {
+    const card = document.createElement("article");
+    card.className = "book-card";
+    const coverIndex = Math.abs(state.books.indexOf(book)) % 5;
+    card.innerHTML = `
+      <button class="card-menu" type="button" aria-label="Tirtir buugga ${safeText(book.title)}" title="Tirtir buugga">···</button>
+      <div class="book-cover cover-${coverIndex}" aria-hidden="true"><span class="cover-symbol">${safeText(book.title.slice(0, 1).toUpperCase())}</span></div>
+      <h3 title="${safeText(book.title)}">${safeText(book.title)}</h3>
+      <div class="book-card-meta"><span class="card-folder">${safeText(book.folder || "Aan la habayn")}</span><span>${formatDate(book.updatedAt)}</span></div>`;
+    card.addEventListener("click", (event) => {
+      if (event.target.closest(".card-menu")) return;
+      openBook(book.id);
+    });
+    card.querySelector(".card-menu").addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteBook(book.id);
+    });
+    grid.appendChild(card);
+  });
+
+  const count = state.books.length;
+  el("bookCount").textContent = String(count);
+  el("summaryCount").textContent = `${count} ${count === 1 ? "buug" : "buug"}`;
+  const noBooks = state.books.length === 0;
+  el("emptyState").hidden = !noBooks || Boolean(query) || Boolean(activeFolder);
+  grid.hidden = noBooks || books.length === 0;
+  if (!noBooks && books.length === 0) {
+    el("emptyState").hidden = false;
+    el("emptyState").innerHTML = `
+      <div class="empty-art" aria-hidden="true"><span>⌕</span></div>
+      <h2>Wax buug ah lama helin</h2>
+      <p>Isku day raadinta ama folder kale.</p>`;
+  } else if (noBooks) {
+    el("emptyState").innerHTML = `
+      <div class="empty-art" aria-hidden="true"><span>✎</span></div>
+      <h2>Sheekadaadu halkan ayay ka bilaabataa</h2>
+      <p>Samee buug cusub, fikradahaagana maalin kasta ku dar.</p>
+      <button class="primary-button" id="emptyNewBook" type="button">＋ Buug cusub</button>`;
+    el("emptyNewBook").addEventListener("click", openBookDialog);
+  }
+  el("breadcrumbRoot").textContent = activeFolder || "Buugaagtayda";
+  el("breadcrumbSeparator").hidden = true;
+  el("breadcrumbCurrent").hidden = true;
+}
+
+function showDashboard() {
+  activeView = "dashboard";
+  dashboardView.hidden = false;
+  editorView.hidden = true;
+  el("dashboardLink").classList.add("selected");
+  renderFolders();
+  renderDashboard();
+  toggleMobileMenu(false);
+}
+
+function showEditor(book) {
+  hideImageTools();
+  hideTextTools();
+  activeView = "editor";
+  dashboardView.hidden = true;
+  editorView.hidden = false;
+  el("dashboardLink").classList.remove("selected");
+  el("breadcrumbRoot").textContent = "Buugaagtayda";
+  el("breadcrumbSeparator").hidden = false;
+  el("breadcrumbCurrent").hidden = false;
+  el("breadcrumbCurrent").textContent = book.title;
+  el("bookTitle").value = book.title;
+  el("printTitle").textContent = book.title;
+  updateFolderChoices();
+  editor.innerHTML = book.content || "";
+  updateWordCounts();
+  saveStatus.classList.remove("saving", "error");
+  saveStatus.innerHTML = "<i></i> Waa la kaydiyey";
+  toggleMobileMenu(false);
+}
+
+function openBook(bookId) {
+  const book = state.books.find((item) => item.id === bookId);
+  if (!book) return;
+  activeBookId = book.id;
+  showEditor(book);
+}
+
+function openBookDialog() {
+  el("newBookTitle").value = "";
+  updateFolderChoices();
+  bookDialog.showModal();
+  setTimeout(() => el("newBookTitle").focus(), 0);
+}
+
+function createBook(title, folder) {
+  const now = new Date().toISOString();
+  const book = { id: createId(), title: title.trim(), folder, content: "", createdAt: now, updatedAt: now };
+  state.books.unshift(book);
+  persistState();
+  renderFolders();
+  openBook(book.id);
+}
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function plainTextToHtml(text) {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>") || "<br>"}</p>`)
+    .join("");
+}
+
+function sanitizeImportedHtml(source) {
+  const allowedTags = new Set(["P", "DIV", "H1", "H2", "H3", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BLOCKQUOTE", "PRE", "IMG"]);
+  const parsed = new DOMParser().parseFromString(source, "text/html");
+
+  function cleanNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent || "");
+    if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+    const tag = node.tagName;
+    if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG"].includes(tag)) {
+      return document.createDocumentFragment();
+    }
+    if (tag === "IMG") {
+      const source = node.getAttribute("src") || "";
+      const safeSource = getSafeImageUrl(source) ||
+        (/^data:image\/(?:png|jpeg|webp|gif|bmp);base64,/i.test(source) ? source : null);
+      if (!safeSource) return document.createDocumentFragment();
+      const image = document.createElement("img");
+      image.src = safeSource;
+      image.alt = (node.getAttribute("alt") || "").slice(0, 200);
+      return image;
+    }
+    const children = [...node.childNodes].map(cleanNode);
+    if (!allowedTags.has(tag)) {
+      const fragment = document.createDocumentFragment();
+      children.forEach((child) => fragment.append(child));
+      return fragment;
+    }
+    const element = document.createElement(tag.toLowerCase());
+    children.forEach((child) => element.append(child));
+    return element;
+  }
+
+  return [...parsed.body.childNodes].map((node) => {
+    const clean = cleanNode(node);
+    if (clean.nodeType === Node.TEXT_NODE && clean.textContent.trim()) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = clean.textContent;
+      return paragraph.outerHTML;
+    }
+    if (clean.nodeType === Node.ELEMENT_NODE) return clean.outerHTML;
+    if (clean.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      const wrapper = document.createElement("div");
+      wrapper.append(clean);
+      return wrapper.innerHTML;
+    }
+    return "";
+  }).join("");
+}
+
+async function loadPdfLibrary() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  const localPdfJsUrl = new URL("vendor/pdfjs/pdf.min.js", appBaseUrl).href;
+  const urls = [localPdfJsUrl, new URL("pdf.min.js", pdfJsCdnBaseUrl).href];
+
+  for (const url of urls) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = () => window.pdfjsLib ? resolve() : reject(new Error("PDF.js ma furmin."));
+        script.onerror = () => reject(new Error(`PDF.js lagama heli karin: ${url}`));
+        document.head.append(script);
+      });
+      pdfLibraryUrl = url;
+      break;
+    } catch (error) {
+      console.warn("PDF.js lama rari karin:", error);
+    }
+  }
+
+  if (!window.pdfjsLib || !pdfLibraryUrl) {
+    throw new Error("Qalabka PDF-ga lama heli karo. Hubi internet-ka ama in faylasha vendor/pdfjs ay la socdaan app-ka.");
+  }
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    new URL("pdf.worker.min.js", pdfLibraryUrl).href;
+  return window.pdfjsLib;
+}
+
+async function extractPdfText(file) {
+  const pdfjs = await loadPdfLibrary();
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const lines = [];
+    let activeLine = "";
+    let previousY = null;
+    for (const item of content.items) {
+      if (!("str" in item)) continue;
+      const y = item.transform[5];
+      if (previousY !== null && Math.abs(y - previousY) > 3 && activeLine.trim()) {
+        lines.push(activeLine.trim());
+        activeLine = "";
+      }
+      activeLine += `${activeLine && !activeLine.endsWith(" ") ? " " : ""}${item.str}`;
+      if (item.hasEOL) {
+        if (activeLine.trim()) lines.push(activeLine.trim());
+        activeLine = "";
+      }
+      previousY = y;
+    }
+    if (activeLine.trim()) lines.push(activeLine.trim());
+    pages.push(lines.map((line) => `<p>${escapeHtml(line)}</p>`).join(""));
+  }
+  return pages.join("<p><br></p>");
+}
+
+function importAsNewBook(title, content) {
+  const now = new Date().toISOString();
+  const book = { id: createId(), title, folder: "", content, createdAt: now, updatedAt: now };
+  state.books.unshift(book);
+  persistState();
+  renderFolders();
+  openBook(book.id);
+  showToast("Qoraalka waa la soo geliyey. Hadda waad tafatiri kartaa.");
+}
+
+async function importFile(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  let content;
+  try {
+    if (extension === "pdf") {
+      content = await extractPdfText(file);
+    } else if (["html", "htm"].includes(extension)) {
+      content = sanitizeImportedHtml(await file.text());
+    } else if (["txt", "md", "markdown"].includes(extension)) {
+      content = plainTextToHtml(await file.text());
+    } else {
+      throw new Error("Faylkan lama taageero. Soo geli PDF, TXT, Markdown ama HTML.");
+    }
+    if (!content.replace(/<[^>]*>/g, "").trim() && !/<img\b/i.test(content)) {
+      throw new Error("Qoraal lagama helin faylka. PDF sawir ah wuxuu u baahan karaa OCR.");
+    }
+    const title = file.name.replace(/\.[^.]+$/, "").trim() || "Qoraal la soo geliyey";
+    importAsNewBook(title.slice(0, 100), content);
+  } catch (error) {
+    console.error("Soo gelinta faylka way fashilantay:", error);
+    showToast(error.message || "Faylka lama akhrin karin.");
+  } finally {
+    el("importFile").value = "";
+  }
+}
+
+function rememberEditorSelection() {
+  const selection = window.getSelection();
+  if (selection?.rangeCount && editor.contains(selection.anchorNode)) {
+    savedEditorRange = selection.getRangeAt(0).cloneRange();
+  }
+}
+
+function insertImageAtCursor(source, alt) {
+  editor.focus();
+  const selection = window.getSelection();
+  const range = savedEditorRange && editor.contains(savedEditorRange.commonAncestorContainer)
+    ? savedEditorRange
+    : document.createRange();
+  if (!savedEditorRange || !editor.contains(range.commonAncestorContainer)) {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+
+  range.deleteContents();
+  const image = document.createElement("img");
+  image.src = source;
+  image.alt = alt;
+  image.setAttribute("draggable", "false");
+  range.insertNode(image);
+
+  const spacer = document.createElement("br");
+  range.setStartAfter(image);
+  range.insertNode(spacer);
+  range.setStartAfter(spacer);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  savedEditorRange = null;
+  saveCurrentBook();
+}
+
+function hideImageTools() {
+  imageTools.hidden = true;
+  imageRowOptions.hidden = true;
+  selectedImage = null;
+}
+
+function hideTextTools() {
+  textTools.hidden = true;
+  textColorPalette.hidden = true;
+  savedTextRange = null;
+}
+
+function positionTextTools() {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount || selection.isCollapsed || !editor.contains(selection.anchorNode)) {
+    hideTextTools();
+    return;
+  }
+
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.commonAncestorContainer) || !range.toString().trim()) {
+    hideTextTools();
+    return;
+  }
+
+  savedTextRange = range.cloneRange();
+  selectedImage = null;
+  imageTools.hidden = true;
+  textTools.hidden = false;
+  const selectionRect = range.getBoundingClientRect();
+  const areaRect = el("writingArea").getBoundingClientRect();
+  const toolsWidth = textTools.offsetWidth;
+  const toolsHeight = textTools.offsetHeight;
+  const maxLeft = Math.max(8, areaRect.width - toolsWidth - 8);
+  const left = Math.min(maxLeft, Math.max(8, selectionRect.left - areaRect.left + (selectionRect.width - toolsWidth) / 2));
+  let top = selectionRect.top - areaRect.top - toolsHeight - 8;
+  if (top < 8) top = selectionRect.bottom - areaRect.top + 8;
+  textTools.style.left = `${left}px`;
+  textTools.style.top = `${top}px`;
+  const fontSize = Number(document.queryCommandValue("fontSize")) || 3;
+  el("shrinkTextButton").disabled = fontSize <= 1;
+  el("enlargeTextButton").disabled = fontSize >= 7;
+}
+
+function restoreTextSelection() {
+  if (!savedTextRange || !editor.contains(savedTextRange.commonAncestorContainer)) return false;
+  editor.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(savedTextRange);
+  return true;
+}
+
+function formatSelectedText(command, value = null) {
+  if (!restoreTextSelection()) return;
+  document.execCommand(command, false, value);
+  rememberEditorSelection();
+  saveCurrentBook();
+  positionTextTools();
+}
+
+function resizeSelectedText(direction) {
+  if (!restoreTextSelection()) return;
+  const currentSize = Number(document.queryCommandValue("fontSize")) || 3;
+  const nextSize = Math.min(7, Math.max(1, currentSize + direction));
+  if (nextSize === currentSize) return;
+  document.execCommand("fontSize", false, String(nextSize));
+  rememberEditorSelection();
+  saveCurrentBook();
+  positionTextTools();
+}
+
+function setSelectedTextColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color) || !restoreTextSelection()) return;
+  document.execCommand("foreColor", false, color);
+  document.querySelector(".text-color-button").style.setProperty("--color-preview", color);
+  textColorPalette.hidden = true;
+  rememberEditorSelection();
+  saveCurrentBook();
+  positionTextTools();
+}
+
+function positionImageTools() {
+  if (!selectedImage || !editor.contains(selectedImage)) {
+    hideImageTools();
+    return;
+  }
+
+  imageTools.hidden = false;
+  const imageRect = selectedImage.getBoundingClientRect();
+  const areaRect = el("writingArea").getBoundingClientRect();
+  const toolsWidth = imageTools.offsetWidth;
+  const toolsHeight = imageTools.offsetHeight;
+  const maxLeft = Math.max(8, areaRect.width - toolsWidth - 8);
+  const left = Math.min(maxLeft, Math.max(8, imageRect.left - areaRect.left + (imageRect.width - toolsWidth) / 2));
+  let top = imageRect.top - areaRect.top - toolsHeight - 8;
+  if (top < 8) top = imageRect.bottom - areaRect.top + 8;
+  imageTools.style.left = `${left}px`;
+  imageTools.style.top = `${top}px`;
+
+  const width = imageRect.width;
+  el("shrinkImageButton").disabled = width <= 80;
+  el("enlargeImageButton").disabled = width >= editor.clientWidth;
+}
+
+function resizeSelectedImage(direction) {
+  if (!selectedImage || !editor.contains(selectedImage)) return;
+  const currentWidth = selectedImage.getBoundingClientRect().width;
+  const step = Math.max(24, Math.round(currentWidth * 0.1));
+  const nextWidth = Math.min(editor.clientWidth, Math.max(80, currentWidth + direction * step));
+  selectedImage.style.width = `${nextWidth}px`;
+  selectedImage.style.height = "auto";
+  positionImageTools();
+  saveCurrentBook();
+}
+
+function alignSelectedImage(alignment) {
+  if (!selectedImage || !editor.contains(selectedImage)) return;
+  const target = selectedImage.closest(".image-row") || selectedImage;
+  const margins = {
+    left: "18px auto 18px 0",
+    center: "18px auto",
+    right: "18px 0 18px auto",
+  };
+  target.style.margin = margins[alignment];
+  positionImageTools();
+  saveCurrentBook();
+}
+
+function configureImageRow(row, columns) {
+  const images = [...row.querySelectorAll(":scope > img")];
+  const columnCount = Math.min(columns, images.length);
+  row.classList.add("image-row");
+  row.dataset.columns = String(columnCount);
+  images.forEach((image) => {
+    if (!image.hasAttribute("data-row-original-width")) {
+      image.dataset.rowOriginalWidth = image.style.width;
+      image.dataset.rowOriginalHeight = image.style.height;
+      image.dataset.rowOriginalMargin = image.style.margin;
+    }
+    image.style.width = `calc((100% - ${(columnCount - 1) * 12}px) / ${columnCount})`;
+    image.style.height = "auto";
+    image.style.margin = "0";
+  });
+}
+
+function restoreImageRowStyle(image) {
+  image.style.width = image.dataset.rowOriginalWidth || "";
+  image.style.height = image.dataset.rowOriginalHeight || "";
+  image.style.margin = image.dataset.rowOriginalMargin || "";
+  delete image.dataset.rowOriginalWidth;
+  delete image.dataset.rowOriginalHeight;
+  delete image.dataset.rowOriginalMargin;
+}
+
+function cleanImageRow(row) {
+  if (!row?.isConnected) return;
+  const images = [...row.querySelectorAll(":scope > img")];
+  if (images.length > 1) {
+    configureImageRow(row, Number(row.dataset.columns) || images.length);
+    return;
+  }
+  if (images.length === 1) {
+    restoreImageRowStyle(images[0]);
+    row.replaceWith(images[0]);
+  }
+  else row.remove();
+}
+
+function arrangeImagesInRow(columns) {
+  if (!selectedImage || !editor.contains(selectedImage)) return;
+  const existingRow = selectedImage.closest(".image-row");
+  if (existingRow) {
+    configureImageRow(existingRow, columns);
+    positionImageTools();
+    saveCurrentBook();
+    return;
+  }
+
+  const parent = selectedImage.parentNode;
+  const siblings = [...parent.childNodes];
+  const selectedIndex = siblings.indexOf(selectedImage);
+  const isSeparator = (node) => node.nodeName === "BR" || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim());
+  let start = selectedIndex;
+  let end = selectedIndex;
+  while (start > 0 && (siblings[start - 1].nodeName === "IMG" || isSeparator(siblings[start - 1]))) start--;
+  while (end < siblings.length - 1 && (siblings[end + 1].nodeName === "IMG" || isSeparator(siblings[end + 1]))) end++;
+  const run = siblings.slice(start, end + 1).filter((node) => node.nodeName === "IMG");
+  const selectedRunIndex = run.indexOf(selectedImage);
+  let group = run.slice(selectedRunIndex, selectedRunIndex + columns);
+  if (group.length < columns) group = run.slice(Math.max(0, selectedRunIndex - columns + 1), selectedRunIndex + 1);
+  if (group.length < 2) {
+    showToast(`Sawirro isku xiga geli si aad ${columns} sawir saf ugu habayso.`);
+    imageRowOptions.hidden = false;
+    return;
+  }
+
+  const firstIndex = siblings.indexOf(group[0]);
+  const lastIndex = siblings.indexOf(group[group.length - 1]);
+  const segment = siblings.slice(firstIndex, lastIndex + 1);
+  const row = document.createElement("div");
+  row.className = "image-row";
+  row.dataset.columns = String(columns);
+  parent.insertBefore(row, segment[0]);
+  segment.forEach((node) => {
+    if (node.nodeName === "IMG") row.append(node);
+    else node.remove();
+  });
+  configureImageRow(row, columns);
+  selectedImage = group[0];
+  imageRowOptions.hidden = true;
+  positionImageTools();
+  saveCurrentBook();
+}
+
+function deleteSelectedImage() {
+  if (!selectedImage || !editor.contains(selectedImage)) return;
+  const row = selectedImage.closest(".image-row");
+  const range = document.createRange();
+  range.setStartBefore(selectedImage);
+  range.collapse(true);
+  const spacer = selectedImage.nextSibling?.nodeName === "BR" ? selectedImage.nextSibling : null;
+  selectedImage.remove();
+  spacer?.remove();
+  cleanImageRow(row);
+  editor.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  hideImageTools();
+  saveCurrentBook();
+}
+
+function getEditorRangeAtPoint(x, y) {
+  if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+  const position = document.caretPositionFromPoint?.(x, y);
+  if (!position) return null;
+  const range = document.createRange();
+  range.setStart(position.offsetNode, position.offset);
+  range.collapse(true);
+  return range;
+}
+
+function moveImageToPoint(image, x, y) {
+  const range = getEditorRangeAtPoint(x, y);
+  if (!range || !editor.contains(range.startContainer)) return;
+
+  const marker = document.createComment("move-image");
+  range.insertNode(marker);
+  const row = image.closest(".image-row");
+  const spacer = image.nextSibling?.nodeName === "BR" ? image.nextSibling : null;
+  image.remove();
+  spacer?.remove();
+  if (row) restoreImageRowStyle(image);
+  cleanImageRow(row);
+  marker.parentNode.insertBefore(image, marker);
+  marker.parentNode.insertBefore(spacer || document.createElement("br"), image.nextSibling);
+  marker.remove();
+  selectedImage = image;
+  positionImageTools();
+  saveCurrentBook();
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Sawirka lama akhrin karin."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareImage(file) {
+  const supportedTypes = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"];
+  if (!supportedTypes.includes(file.type)) {
+    throw new Error("Sawir PNG, JPG, WEBP, GIF ama BMP ah soo geli.");
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("Sawirku wuu ka weyn yahay 10 MB. Fadlan yaree ka hor intaadan soo gelin.");
+  }
+
+  let bitmap;
+  let objectUrl;
+  let image;
+  try {
+    if ("createImageBitmap" in window) {
+      bitmap = await createImageBitmap(file);
+      image = bitmap;
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      image = await new Promise((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error("Faylka sawirka lama furi karin."));
+        element.src = objectUrl;
+      });
+    }
+
+    const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    const compressed = await new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Sawirka lama diyaarin karin."));
+      }, "image/webp", 0.82);
+    });
+    if (compressed.size > 900 * 1024) {
+      throw new Error("Sawirka la yareeyey weli wuu weyn yahay. Dooro sawir ka yar.");
+    }
+    return await fileToDataUrl(compressed);
+  } finally {
+    bitmap?.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function insertImageFile(file) {
+  try {
+    const source = await prepareImage(file);
+    const alt = file.name.replace(/\.[^.]+$/, "").slice(0, 200);
+    insertImageAtCursor(source, alt);
+    imageDialog.close();
+    showToast("Sawirka waa lagu daray buugga.");
+  } catch (error) {
+    console.error("Sawirka lama gelin karin:", error);
+    showToast(error.message || "Sawirka lama gelin karin.");
+  } finally {
+    el("imageFile").value = "";
+  }
+}
+
+function saveCurrentBook() {
+  const book = currentBook();
+  if (!book) return;
+  book.title = el("bookTitle").value.trim() || "Buug aan magac lahayn";
+  book.content = editor.innerHTML;
+  book.updatedAt = new Date().toISOString();
+  el("printTitle").textContent = book.title;
+  el("breadcrumbCurrent").textContent = book.title;
+  el("lastEdited").textContent = "Wax laga beddelay hadda";
+  updateWordCounts();
+  queueSave();
+}
+
+function updateWordCounts() {
+  const count = getWordCount(editor.innerText);
+  const label = `${count} ${count === 1 ? "eray" : "eray"}`;
+  el("wordCount").textContent = label;
+  el("documentWords").textContent = label;
+}
+
+function deleteBook(bookId) {
+  const book = state.books.find((item) => item.id === bookId);
+  if (!book) return;
+  if (!window.confirm(`Ma hubtaa inaad tirtirayso "${book.title}"? Tallaabadan dib looma celin karo.`)) return;
+  state.books = state.books.filter((item) => item.id !== bookId);
+  persistState();
+  if (activeBookId === bookId) {
+    activeBookId = null;
+    showDashboard();
+  } else {
+    renderDashboard();
+    el("bookCount").textContent = String(state.books.length);
+  }
+  showToast("Buugga waa la tirtiray.");
+}
+
+function addDailyEntry() {
+  editor.focus();
+  const date = new Intl.DateTimeFormat("so-SO", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const html = `<h2>${safeText(date)}</h2><p><br></p>`;
+  document.execCommand("insertHTML", false, html);
+  saveCurrentBook();
+}
+
+el("newBookButton").addEventListener("click", openBookDialog);
+el("dashboardNewBook").addEventListener("click", openBookDialog);
+el("editorNewBook").addEventListener("click", openBookDialog);
+el("dashboardImportButton").addEventListener("click", () => el("importFile").click());
+el("editorImportButton").addEventListener("click", () => el("importFile").click());
+el("dashboardLink").addEventListener("click", () => { activeFolder = null; showDashboard(); });
+el("brandLink").addEventListener("click", (event) => { event.preventDefault(); activeFolder = null; showDashboard(); });
+el("bookSearch").addEventListener("input", renderDashboard);
+el("importFile").addEventListener("change", (event) => {
+  const [file] = event.target.files;
+  if (file) importFile(file);
+});
+el("mobileMenuButton").addEventListener("click", () => toggleMobileMenu());
+el("menuBackdrop").addEventListener("click", () => toggleMobileMenu(false));
+el("themeToggle").addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme);
+  } catch (error) {
+    console.error("Doorashada mawduuca lama kaydin karin:", error);
+    showToast("Doorashada midabka lama kaydin karin.");
+  }
+  setTheme(nextTheme);
+});
+el("newFolderButton").addEventListener("click", () => {
+  el("newFolderName").value = "";
+  folderDialog.showModal();
+  setTimeout(() => el("newFolderName").focus(), 0);
+});
+
+el("bookForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = el("newBookTitle").value.trim();
+  if (!title) return;
+  const folder = el("newBookFolder").value;
+  bookDialog.close();
+  createBook(title, folder);
+});
+
+el("folderForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = el("newFolderName").value.trim();
+  if (!name) return;
+  if (state.folders.some((folder) => folder.toLocaleLowerCase("so") === name.toLocaleLowerCase("so"))) {
+    showToast("Folder-kan hore ayuu u jiraa.");
+    return;
+  }
+  state.folders.push(name);
+  persistState();
+  folderDialog.close();
+  renderFolders();
+  showToast("Folder-ka cusub waa la sameeyey.");
+});
+
+document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+  button.addEventListener("click", () => button.closest("dialog").close());
+});
+
+el("bookTitle").addEventListener("input", saveCurrentBook);
+el("bookFolderSelect").addEventListener("change", (event) => {
+  const book = currentBook();
+  if (!book) return;
+  book.folder = event.target.value;
+  queueSave();
+  renderFolders();
+});
+editor.addEventListener("input", saveCurrentBook);
+editor.addEventListener("keyup", updateWordCounts);
+editor.addEventListener("mouseup", positionTextTools);
+editor.addEventListener("touchend", () => requestAnimationFrame(positionTextTools));
+editor.addEventListener("keyup", positionTextTools);
+editor.addEventListener("click", (event) => {
+  const image = event.target.closest("img");
+  if (image && editor.contains(image)) {
+    hideTextTools();
+    selectedImage = image;
+    positionImageTools();
+  } else {
+    hideImageTools();
+  }
+});
+editor.addEventListener("load", (event) => {
+  if (event.target === selectedImage) positionImageTools();
+}, true);
+editor.addEventListener("dragover", (event) => {
+  if (!movingImage) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+});
+editor.addEventListener("drop", (event) => {
+  if (!movingImage) return;
+  event.preventDefault();
+  moveImageToPoint(movingImage, event.clientX, event.clientY);
+  movingImage = null;
+});
+imageTools.addEventListener("dragstart", (event) => {
+  if (event.target.closest("#moveImageButton") && selectedImage) {
+    movingImage = selectedImage;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", "move-image");
+  }
+});
+imageTools.addEventListener("dragend", () => { movingImage = null; });
+document.addEventListener("click", (event) => {
+  if (!editor.contains(event.target) && !imageTools.contains(event.target) && !textTools.contains(event.target)) {
+    hideImageTools();
+    hideTextTools();
+  }
+});
+document.addEventListener("selectionchange", () => requestAnimationFrame(positionTextTools));
+window.addEventListener("resize", () => {
+  positionImageTools();
+  positionTextTools();
+});
+window.addEventListener("scroll", () => {
+  positionImageTools();
+  positionTextTools();
+}, true);
+el("imageRowButton").addEventListener("pointerdown", (event) => event.preventDefault());
+el("imageRowButton").addEventListener("click", () => {
+  imageRowOptions.hidden = !imageRowOptions.hidden;
+});
+imageRowOptions.querySelectorAll("[data-image-columns]").forEach((button) => {
+  button.addEventListener("pointerdown", (event) => event.preventDefault());
+  button.addEventListener("click", () => arrangeImagesInRow(Number(button.dataset.imageColumns)));
+});
+editor.addEventListener("paste", (event) => {
+  const imageFiles = [...(event.clipboardData?.items || [])]
+    .filter((item) => item.type.startsWith("image/"))
+    .map((item) => item.getAsFile())
+    .filter(Boolean);
+  if (imageFiles.length) {
+    event.preventDefault();
+    rememberEditorSelection();
+    imageFiles.reduce((task, file) => task.then(() => insertImageFile(file)), Promise.resolve());
+    return;
+  }
+  setTimeout(saveCurrentBook, 0);
+});
+
+document.querySelectorAll("[data-command]").forEach((button) => {
+  button.addEventListener("click", () => {
+    editor.focus();
+    document.execCommand(button.dataset.command, false);
+    saveCurrentBook();
+  });
+});
+
+el("fontFamily").addEventListener("change", (event) => {
+  editor.focus();
+  document.execCommand("fontName", false, event.target.value);
+  event.target.style.fontFamily = event.target.value;
+  saveCurrentBook();
+});
+el("fontSize").addEventListener("change", (event) => {
+  editor.focus();
+  document.execCommand("fontSize", false, event.target.value);
+  saveCurrentBook();
+});
+el("fontColor").addEventListener("input", (event) => {
+  editor.focus();
+  document.execCommand("foreColor", false, event.target.value);
+  document.querySelector(".color-control").style.setProperty("--color-preview", event.target.value);
+  saveCurrentBook();
+});
+[
+  ["selectionBoldButton", "bold"],
+  ["selectionItalicButton", "italic"],
+  ["selectionUnderlineButton", "underline"],
+].forEach(([id, command]) => {
+  el(id).addEventListener("pointerdown", (event) => event.preventDefault());
+  el(id).addEventListener("click", () => formatSelectedText(command));
+});
+el("shrinkTextButton").addEventListener("pointerdown", (event) => event.preventDefault());
+el("shrinkTextButton").addEventListener("click", () => resizeSelectedText(-1));
+el("enlargeTextButton").addEventListener("pointerdown", (event) => event.preventDefault());
+el("enlargeTextButton").addEventListener("click", () => resizeSelectedText(1));
+el("textColorButton").addEventListener("pointerdown", (event) => event.preventDefault());
+el("textColorButton").addEventListener("click", () => {
+  textColorPalette.hidden = !textColorPalette.hidden;
+});
+textColorPalette.querySelectorAll("[data-color]").forEach((button) => {
+  button.addEventListener("pointerdown", (event) => event.preventDefault());
+  button.addEventListener("click", () => setSelectedTextColor(button.dataset.color));
+});
+el("customTextColor").addEventListener("input", (event) => setSelectedTextColor(event.target.value));
+el("listButton").addEventListener("click", () => {
+  editor.focus();
+  document.execCommand("insertUnorderedList", false);
+  saveCurrentBook();
+});
+el("dailyEntryButton").addEventListener("click", addDailyEntry);
+["alignImageLeftButton", "alignImageCenterButton", "alignImageRightButton", "deleteImageButton"].forEach((id) => {
+  el(id).addEventListener("mousedown", (event) => event.preventDefault());
+});
+el("alignImageLeftButton").addEventListener("click", () => alignSelectedImage("left"));
+el("alignImageCenterButton").addEventListener("click", () => alignSelectedImage("center"));
+el("alignImageRightButton").addEventListener("click", () => alignSelectedImage("right"));
+el("deleteImageButton").addEventListener("click", deleteSelectedImage);
+el("shrinkImageButton").addEventListener("mousedown", (event) => event.preventDefault());
+el("shrinkImageButton").addEventListener("click", () => resizeSelectedImage(-1));
+el("enlargeImageButton").addEventListener("mousedown", (event) => event.preventDefault());
+el("enlargeImageButton").addEventListener("click", () => resizeSelectedImage(1));
+el("insertImageButton").addEventListener("mousedown", rememberEditorSelection);
+el("insertImageButton").addEventListener("click", () => {
+  rememberEditorSelection();
+  el("imageUrl").value = "";
+  el("imageAlt").value = "";
+  imageDialog.showModal();
+  el("imageUrl").focus();
+});
+el("chooseImageButton").addEventListener("click", () => el("imageFile").click());
+el("imageFile").addEventListener("change", (event) => {
+  const [file] = event.target.files;
+  if (file) insertImageFile(file);
+});
+el("imageForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const source = getSafeImageUrl(el("imageUrl").value.trim());
+  if (!source) {
+    showToast("Geli link sawir oo sax ah oo ku bilaabma http:// ama https://.");
+    el("imageUrl").focus();
+    return;
+  }
+  insertImageAtCursor(source, el("imageAlt").value.trim());
+  imageDialog.close();
+  showToast("Link-ga sawirka waa lagu daray.");
+});
+el("printButton").addEventListener("click", () => {
+  saveCurrentBook();
+  window.print();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && activeView === "dashboard" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    el("bookSearch").focus();
+  }
+  if (event.key === "Escape") toggleMobileMenu(false);
+});
+
+renderFolders();
+showDashboard();
+
+</script>
